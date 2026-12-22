@@ -215,7 +215,8 @@ async def test_diagnostics(hass: HomeAssistant, socket_enabled):
     txt = str(diag)
     assert "secret" not in txt and "abc123def" not in txt and "127.0.0.1" not in txt
     assert diag["device"]["config"]["Simplify.Encode"]["Ret"] == 100
-    assert diag["device"]["config"]["NetWork.RemoteDeviceV3"]["Ret"] == 103
+    assert diag["device"]["config"]["NetWork.RemoteDeviceV3"]["Ret"] == 100
+    assert "00:12:15:4a:7f:30" not in str(diag) and "192.168.88.200" not in str(diag) and "rtsp://u:p" not in str(diag)
     assert diag["device"]["log"]["types"] == {"Reboot": 2, "LogIn": 1, "SetTime": 1}
     assert "192.168.88.5" not in str(diag)
     assert not any(m in (1040, 1450, 1400) for m, b in d.received)  # read-only

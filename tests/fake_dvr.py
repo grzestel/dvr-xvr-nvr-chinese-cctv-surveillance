@@ -49,6 +49,8 @@ class FakeDVR:
                 elif msgid == 1042 and name == "Simplify.Encode":
                     fmt = lambda res, fps, br: {"AudioEnable": False, "VideoEnable": True, "Video": {"BitRate": br, "BitRateControl": "VBR", "Compression": "H.265", "FPS": fps, "GOP": 2, "Quality": 4, "Resolution": res}}
                     w.write(self.pkt(1043, {"Ret": 100, "Name": "Simplify.Encode", "Simplify.Encode": [{"MainFormat": fmt("1080P", 25, 2048), "ExtraFormat": fmt("D1", 10, 512)}] * self.channels}))
+                elif msgid == 1042 and name == "NetWork.RemoteDeviceV3":
+                    w.write(self.pkt(1043, {"Ret": 100, "Name": name, name: [{"Decoder": [{"MacAddr": "00:12:15:4a:7f:30", "IPAddress": "192.168.88.200", "PassWord": "x", "MainRtspUrl": "rtsp://u:p@cam/1"}]}]}))
                 elif msgid == 1442:
                     pos = body["OPLogQuery"]["LogPosition"]
                     log = [
