@@ -1,0 +1,151 @@
+import asyncio
+from unittest.mock import patch
+import pytest
+from homeassistant import config_entries
+from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import entity_registry as er, device_registry as dr
+from homeassistant.components.camera import async_get_image
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.sofia_dvr.const import DOMAIN
+from .fake_dvr import FakeDVR, JPEG
+
+
+@pytest.fixture
+async def dvr(socket_enabled):
+    d = FakeDVR()
+    await d.start()
+    yield d
+    await d.stop()
+
+
+async def test_flow_and_setup(hass: HomeAssistant, dvr):
+    with patch("homeassistant.components.ffmpeg.async_setup", return_value=True):
+        assert await __import__("homeassistant.setup", fromlist=["x"]).async_setup_component(hass, "ffmpeg", {})
+    r = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    assert r["type"] is FlowResultType.FORM
+    r2 = await hass.config_entries.flow.async_configure(r["flow_id"], {"host": "127.0.0.1", "port": dvr.port, "username": "admin", "password": "bad", "hash_type": "md5"})
+    assert r2["errors"] == {"base": "invalid_auth"}
+    r3 = await hass.config_entries.flow.async_configure(r["flow_id"], {"host": "127.0.0.1", "port": dvr.port, "username": "admin", "password": "", "hash_type": "md5"})
+    assert r3["type"] is FlowResultType.CREATE_ENTRY, r3
+    print("TITLE", r3["title"])
+    await hass.async_block_till_done()
+    entry = r3["result"]
+    assert entry.unique_id == "abc123def"
+
+    states = {s.entity_id: s.state for s in hass.states.async_all()}
+    for k, v in sorted(states.items()):
+        print(k, "=", v)
+    devs = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    print("DEVICES", sorted(d.name for d in devs))
+
+    # motion via push
+    await dvr.push_alarm(2, "VideoMotion", "Start")
+    await asyncio.sleep(0.1); await hass.async_block_till_done()
+    motion = [e for e in states if e.startswith("binary_sensor.") and "ruch" in e or "motion" in e]
+    print("MOTION ENTITIES", motion)
+    s = hass.states.get("binary_sensor.kanal_3_motion")
+    print("COORD", hass.config_entries.async_entries(DOMAIN)[0].runtime_data.motion, hass.config_entries.async_entries(DOMAIN)[0].runtime_data.last_alarm, len(dvr.writers), [w.is_closing() for w in dvr.writers])
+    print("ch3 motion after push:", s and s.state, s and s.attributes)
+    assert s.state == "on"
+    events = []
+    hass.bus.async_listen("sofia_dvr_alarm", lambda e: events.append(e.data))
+    await dvr.push_alarm(2, "VideoMotion", "Stop")
+    await asyncio.sleep(0.1); await hass.async_block_till_done()
+    assert s.entity_id and hass.states.get(s.entity_id).state == "off"
+    assert events and events[0]["channel"] == 2
+
+    cam = [e for e in states if e.startswith("camera.")][0]
+    img = await async_get_image(hass, cam)
+    assert img.content == JPEG
+
+    await hass.services.async_call(DOMAIN, "ptz", {"entity_id": cam, "command": "DirectionUp", "duration": 0.1}, blocking=True)
+    btn = [e for e in states if e.startswith("button.") and "sync" in e][0]
+    await hass.services.async_call("button", "press", {"entity_id": btn}, blocking=True)
+    names = [b.get("Name") for m, b in dvr.received]
+    assert "OPPTZControl" in names and "OPTimeSetting" in names
+
+    # connection drop -> reconnect
+    for w in dvr.writers: w.close()
+    await asyncio.sleep(0.2); await hass.async_block_till_done()
+    coordinator = entry.runtime_data
+    await coordinator.async_refresh(); await hass.async_block_till_done()
+    assert coordinator.client.connected
+    print("reconnect ok")
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+
+
+async def test_fallback_mode(hass: HomeAssistant, socket_enabled):
+    d = FakeDVR(guard=False, snap=False, channels=1)
+    await d.start()
+    entry = MockConfigEntry(domain=DOMAIN, unique_id="abc123def", title="Kamera",
+        data={"host": "127.0.0.1", "port": d.port, "username": "admin", "password": "", "hash_type": "md5"})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    c = entry.runtime_data
+    assert c.alarm_push is False and c.update_interval.total_seconds() == 5
+    ids = sorted(s.entity_id for s in hass.states.async_all())
+    print(ids)
+    # mask 0x2 -> channel 1 only; single channel device -> off
+    assert hass.states.get("binary_sensor.kamera_motion").state == "off"
+    with patch("custom_components.sofia_dvr.camera.async_get_image", return_value=b"RTSPFRAME") as m:
+        img = await async_get_image(hass, "camera.kamera")
+    assert img.content == b"RTSPFRAME"
+    print("rtsp url:", m.call_args[0][1])
+    assert m.call_args[0][1].startswith("rtsp://127.0.0.1:554/user=admin&password=&channel=1&stream=0.sdp")
+    # options flow
+    r = await hass.config_entries.options.async_init(entry.entry_id)
+    r = await hass.config_entries.options.async_configure(r["flow_id"], {"rtsp_enabled": True, "rtsp_port": 8554, "rtsp_stream": "extra", "rtsp_url_template": "rtsp://{host}:{port}/ch{channel0}/{stream}"})
+    await hass.async_block_till_done()
+    from homeassistant.components.camera import async_get_stream_source
+    print("stream:", await async_get_stream_source(hass, "camera.kamera"))
+    assert await async_get_stream_source(hass, "camera.kamera") == "rtsp://127.0.0.1:8554/ch0/1"
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await d.stop()
+
+
+async def test_sensor_options(hass: HomeAssistant, socket_enabled):
+    d = FakeDVR(channels=2)
+    await d.start()
+    entry = MockConfigEntry(domain=DOMAIN, unique_id="abc123def", title="DVR",
+        data={"host": "127.0.0.1", "port": d.port, "username": "admin", "password": "", "hash_type": "md5"})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    ent = lambda: sorted(e.entity_id for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id) if e.domain == "binary_sensor")
+    print("default:", ent())
+    assert ent() == ["binary_sensor.brama_motion", "binary_sensor.ogrod_motion"]
+    assert entry.runtime_data.alarm_push is True
+
+    # motion off, push off, polling off, recording + video loss on
+    r = await hass.config_entries.options.async_init(entry.entry_id)
+    r = await hass.config_entries.options.async_configure(r["flow_id"], {
+        "motion_enabled": False, "alarm_push": False, "motion_poll_interval": 0,
+        "human_enabled": False, "video_loss_enabled": True, "recording_enabled": True})
+    assert r["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    print("after:", ent())
+    assert not any("motion" in e for e in ent())
+    assert "binary_sensor.brama_recording" in ent() and "binary_sensor.ogrod_video_loss" in ent()
+    c = entry.runtime_data
+    assert c.alarm_push is False and c.motion_polling is False and c.update_interval.total_seconds() == 60
+    ids = [m for m, b in d.received]
+    last_login = len(ids) - 1 - ids[::-1].index(1000)
+    assert 1500 not in ids[last_login:]  # no GUARD after reload
+    assert hass.states.get("binary_sensor.brama_recording").state == "on"
+    assert hass.states.get("binary_sensor.ogrod_video_loss").state == "off"
+
+    # motion back on with push off -> polling every 10 s
+    r = await hass.config_entries.options.async_init(entry.entry_id)
+    r = await hass.config_entries.options.async_configure(r["flow_id"], {
+        "motion_enabled": True, "alarm_push": False, "motion_poll_interval": 10})
+    await hass.async_block_till_done()
+    c = entry.runtime_data
+    assert c.motion_polling and c.update_interval.total_seconds() == 10
+    assert hass.states.get("binary_sensor.ogrod_motion").state == "on"  # mask 0x2
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await d.stop()

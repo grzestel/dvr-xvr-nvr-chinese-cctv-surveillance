@@ -1,0 +1,156 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sofia / XMEye recorder",
+        "description": "Connects via the CMS protocol (like sofiactl / the CMS app).",
+        "data": {
+          "host": "Host / IP address",
+          "port": "CMS (DVRIP) port",
+          "username": "Username",
+          "password": "Password",
+          "hash_type": "Password hash type"
+        },
+        "data_description": {
+          "host": "Address of the XMEye/Sofia recorder or camera.",
+          "port": "Default 34567.",
+          "password": "Leave empty if the device has no password.",
+          "hash_type": "Almost all devices use MD5 (Sofia)."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure connection",
+        "data": {
+          "host": "Host / IP address",
+          "port": "CMS (DVRIP) port",
+          "username": "Username",
+          "password": "Password",
+          "hash_type": "Password hash type"
+        },
+        "data_description": {
+          "host": "Address of the XMEye/Sofia recorder or camera.",
+          "port": "Default 34567.",
+          "password": "Leave empty if the device has no password.",
+          "hash_type": "Almost all devices use MD5 (Sofia)."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate",
+        "description": "The device rejected the credentials.",
+        "data": {
+          "username": "Username",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to the device.",
+      "invalid_auth": "Invalid username or password.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "Device is already configured.",
+      "reauth_successful": "Re-authentication was successful.",
+      "reconfigure_successful": "Reconfiguration was successful.",
+      "unique_id_mismatch": "This is a different device (serial number mismatch)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": {
+          "motion_enabled": "Motion sensors",
+          "alarm_push": "Alarm push from the recorder (instant)",
+          "motion_poll_interval": "Motion polling without push",
+          "human_enabled": "Human detection sensors",
+          "video_loss_enabled": "Video loss sensors",
+          "recording_enabled": "Recording sensors",
+          "rtsp_enabled": "Enable RTSP video stream",
+          "rtsp_port": "RTSP port",
+          "rtsp_stream": "Stream",
+          "rtsp_url_template": "RTSP URL template"
+        },
+        "data_description": {
+          "alarm_push": "Turn off if the recorder sends bad alarms; motion will be polled instead.",
+          "motion_poll_interval": "How often to poll motion when push is unavailable or off. 0 = no polling.",
+          "human_enabled": "Works only with alarm push.",
+          "rtsp_url_template": "Placeholders: {host} {port} {username} {password} {channel} (1-based) {channel0} (0-based) {stream} (0 main, 1 extra)."
+        }
+      }
+    }
+  },
+  "selector": {
+    "hash_type": {
+      "options": {
+        "md5": "MD5 (Sofia)",
+        "plain": "Plain text"
+      }
+    },
+    "rtsp_stream": {
+      "options": {
+        "main": "Main (high quality)",
+        "extra": "Extra (low quality)"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "motion": {
+        "name": "Motion"
+      },
+      "human": {
+        "name": "Human detected"
+      },
+      "video_loss": {
+        "name": "Video loss"
+      },
+      "recording": {
+        "name": "Recording"
+      }
+    },
+    "sensor": {
+      "disk_total": {
+        "name": "Disk capacity"
+      },
+      "disk_free": {
+        "name": "Disk free"
+      },
+      "disk_used": {
+        "name": "Disk used"
+      },
+      "last_boot": {
+        "name": "Last boot"
+      }
+    },
+    "button": {
+      "sync_time": {
+        "name": "Sync time"
+      }
+    }
+  },
+  "services": {
+    "ptz": {
+      "name": "PTZ control",
+      "description": "Pan, tilt, zoom, focus or presets of a PTZ camera.",
+      "fields": {
+        "command": {
+          "name": "Command",
+          "description": "Movement or preset operation."
+        },
+        "preset": {
+          "name": "Preset",
+          "description": "Preset number (for GotoPreset/SetPreset/ClearPreset)."
+        },
+        "step": {
+          "name": "Speed",
+          "description": "Movement speed 1–8."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "Seconds to move before stopping."
+        }
+      }
+    }
+  }
+}

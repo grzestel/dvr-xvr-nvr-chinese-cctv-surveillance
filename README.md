@@ -1,0 +1,159 @@
+# DVR/XVR/NVR Chinese CCTV Surveillance for Home Assistant
+
+[![Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
+[![Validate](https://github.com/grzestel/dvr-xvr-nvr-chinese-cctv-surveillance/actions/workflows/validate.yml/badge.svg)](https://github.com/grzestel/dvr-xvr-nvr-chinese-cctv-surveillance/actions/workflows/validate.yml)
+[![GitHub Release](https://img.shields.io/github/v/release/grzestel/dvr-xvr-nvr-chinese-cctv-surveillance)](https://github.com/grzestel/dvr-xvr-nvr-chinese-cctv-surveillance/releases)
+
+🇵🇱 [Polska wersja README](README.pl.md)
+
+Native Home Assistant integration for XiongMai **"Sofia"** DVRs, NVRs and IP cameras (XMEye / CMS / DVRIP protocol, port **34567**). It talks to the device directly — no Perl, MQTT or separate alarm server. The protocol implementation is a Python/asyncio port of [sofiactl](https://github.com/667bdrm/sofiactl).
+
+> [!NOTE]
+> **Based on [sofiactl](https://github.com/667bdrm/sofiactl) by [667bdrm](https://github.com/667bdrm).**
+> All protocol knowledge used here — packet format, the Sofia MD5 password hash, message IDs, error codes, alarm, snapshot, PTZ, reboot and time-sync commands — comes from that project. This integration is a Python/asyncio port of it for Home Assistant. Thank you to the original author and the sofiactl contributors!
+
+## Features
+
+| Entity | Description |
+|---|---|
+| `camera` (per channel) | Snapshot (OPSNAP, falls back to an RTSP frame) and RTSP live stream |
+| `binary_sensor` Motion | Instant **push** alarms from the recorder, polling fallback |
+| `binary_sensor` Human detected | Optional |
+| `binary_sensor` Video loss | Optional |
+| `binary_sensor` Recording | Optional |
+| `sensor` Disk capacity / free / used | Diagnostic, created only if a disk is reported |
+| `sensor` Last boot | Diagnostic |
+| `button` Restart / Sync time | |
+
+- Each channel of a multi-channel recorder is its own device, named after the channel title set on the DVR.
+- Event **`sofia_dvr_alarm`** is fired for every alarm the device sends (`channel`, `event`, `status`, `start_time`, `raw`).
+- Service **`sofia_dvr.ptz`** — pan/tilt/zoom/focus/iris and presets.
+- Config flow, re-authentication, reconfigure, options flow; Polish and English translations.
+- Dangerous sofiactl commands (format storage, config import, firmware upgrade, telnet, ConfigSet) are intentionally **not** exposed.
+
+## Cheap Chinese DVRs, NVRs and IP cameras on HiSilicon chips (XiongMai Sofia)
+
+### ✅ Tested with sofiactl
+
+Hardware listed as tested in [sofiactl](https://github.com/667bdrm/sofiactl#tested-hardware) by its author. These were tested with sofiactl, not with this integration — but they use the same protocol, so they should work.
+
+| Device | Type | XiongMai board / firmware | Link |
+|---|---|---|---|
+| HJCCTV HJ-H4808BW | Hybrid DVR/NVR, 8 ch | Hi3520, MBD6304T | [AliExpress](http://www.aliexpress.com/item/Hybird-NVR-8chs-H-264DVR-8chs-onvif-2-3-Economical-DVR-8ch-Video-4-AUDIO-AND/1918734952.html) |
+| PBFZ TCV-UTH200 | IP camera, 2 MP | Hi3518, 50H20L_S39 | [AliExpress](http://www.aliexpress.com/item/Free-shipping-2014-NEW-IP-camera-CCTV-2-0MP-HD-1080P-IP-Network-Security-CCTV-Waterproof/1958962188.html) |
+| SANNCE 4CH 1080P PoE NVR | NVR, 4 ch PoE | NBD6904T-F | [Amazon UK](https://www.amazon.co.uk/gp/product/B017DCMB22) |
+| 3516EV200 + SC4239P module | IP camera module | IVG85HF30PS-S | [AliExpress](https://www.aliexpress.com/item/4000062673175.html) |
+| Sony IMX307 + 3516EV200 module | IP camera module | IVG-85HF20PYA-S | [AliExpress](https://www.aliexpress.com/item/32961415959.html) |
+| USAFEQLO USA-IPT-Y307/335 | IP camera | NRW4X-5274P-5X, XM530_80X50_8M | [AliExpress](http://www.aliexpress.com/item/4000078604009.html) |
+| GS-2AD178WTCMF / GS-2AD21WTC | IP camera | 50X20-WG, XM530_50X20-WG_8M | [AliExpress](https://www.aliexpress.com/item/4001221668994.html) |
+| ANBIUX 3MP Outdoor IP Camera | IP camera, 3 MP | R80X30-PQL, XM530_R80X30-PQL_8M | [AliExpress](https://www.aliexpress.com/item/4000669887458.html) |
+
+In general, any device that works with the **XMEye** / **iCSee** app or **CMS** software and answers on TCP port **34567** is likely supported. Many no-name recorders and cameras sold on AliExpress, Allegro or Amazon are XiongMai inside.
+
+### ⚠️ Not tested — likely compatible
+
+**None of the devices below have been tested with this integration or with sofiactl.** They are XiongMai hardware mentioned by related projects and security reports, so they very likely speak the same Sofia protocol — but there is no guarantee. If you try one, please report the result in an issue.
+
+| Model / board | Type | Where it is mentioned | Status |
+|---|---|---|---|
+| NBD6804T-F (Hi3520DV200) | DVR | Verified with [python-dvr](https://github.com/OpenIPC/python-dvr) | ⚠️ Not tested |
+| NBD6808T-PL | NVR | XiongMai NVR named in [CVE-2022-45045](https://www.speedguide.net/port.php?port=34567) | ⚠️ Not tested |
+| HI3516EV300_85H50AI | IP camera board | Example output in [python-dvr](https://github.com/OpenIPC/python-dvr) | ⚠️ Not tested |
+| HI3516CV300 | IP camera board | Firmware example in [python-dvr](https://github.com/OpenIPC/python-dvr) | ⚠️ Not tested |
+| GK7201V200 | IP camera board (Goke) | Firmware build mentioned in [python-dvr](https://github.com/OpenIPC/python-dvr) | ⚠️ Not tested |
+| IVG-HP200S-SE / -AE, IVG-HP201Y-SE / -AE, IVG-HP203Y-SE / -AE, IVG-HP500NR-AE | Smart analysis camera modules | XiongMai firmware list ([securitycamcenter.com](https://securitycamcenter.com/?p=5280)) | ⚠️ Not tested |
+| IPG-53M10F-B | Panoramic camera module | XiongMai firmware list ([securitycamcenter.com](https://securitycamcenter.com/?p=5280)) | ⚠️ Not tested |
+
+**OEM brands** — according to [SEC Consult](https://sec-consult.com/blog/detail/millions-of-xiongmai-video-surveillance-devices-can-be-hacked-via-cloud-feature-xmeye-p2p-cloud), these vendors sell XiongMai hardware under their own name (⚠️ **not tested**, and not every product of these brands is XiongMai inside):
+
+9Trading, Abowone, AHWVSE, ANRAN, ASECAM, Autoeye, AZISHN, A-ZONE, BESDER / BESDERSEC, BESSKY, Bestmo, BFMore, BOAVISION, BULWARK, CANAVIS, CWH, DAGRO, datocctv, DEFEWAY, digoo, DiySecurityCameraWorld, DONPHIA, ENKLOV, ESAMACT, ESCAM, EVTEVISION, Fayele, FLOUREON, Funi, GADINAN, GARUNK, HAMROL, HAMROLTE, Highfly, Hiseeu, HISVISION, HMQC, IHOMEGUARD, ISSEUSEE, iTooner, JENNOV, Jooan, Jshida, JUESENWDM, JUFENG, JZTEK, KERUI, KKMOON, KONLEN, Kopda, Lenyes, LESHP, LEVCOECAM, LINGSEE, LOOSAFE, MIEBUL, MISECU, Nextrend, OLOEY, OUERTECH, QNTSQ, SACAM, SANNCE, SANSCO, SecTec, Sifvision / sifsecurityvision, smar, SMTSEC, SSICON, SUNBA, Sunivision, Susikum, TECBOX, Techage, Techege, TianAnXun, TMEZON, TVPSii, Unique Vision, unitoptek, USAFEQLO, VOLDRELI, Westmile, Westshine, Wistino, Witrue, WNK Security Technology, WOFEA, WOSHIJIA, WUSONLUSAN, XIAO MA, XinAnX, xloongx, YiiSPO, YUCHENG, YUNSYE, zclever, zilnk, ZJUXIN, zmodo, ZRHUNTER
+
+## Installation
+
+### Marketplace (Home Assistant 2026.11 and newer)
+
+This integration is not in the Marketplace catalog yet. The quickest way is the button below — it opens your Home Assistant and adds this repository to the Marketplace:
+
+[![Open your Home Assistant and add this repository to the Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=grzestel&repository=dvr-xvr-nvr-chinese-cctv-surveillance&category=integration)
+
+Or add it by hand:
+
+1. **Settings → Marketplace**
+2. In the upper-right corner select **Add from link**
+3. GitHub link: `https://github.com/grzestel/dvr-xvr-nvr-chinese-cctv-surveillance` (or `grzestel/dvr-xvr-nvr-chinese-cctv-surveillance`) → **Add**. If asked for the type, choose **Integration**.
+4. Open **DVR/XVR/NVR Chinese CCTV Surveillance** and select **Install**.
+5. Go to **Settings → Devices & services → Add integration → DVR/XVR/NVR Chinese CCTV Surveillance** and enter the recorder's address, port (34567), username and password.
+
+> The *Add integration* button in the Configuration section only works **after** the integration is installed. Before that Home Assistant shows "This integration does not support configuration via the UI".
+
+### HACS (Home Assistant older than 2026.11)
+
+HACS → ⋮ → **Custom repositories** → `https://github.com/grzestel/dvr-xvr-nvr-chinese-cctv-surveillance`, type **Integration** → **Add**, then download **DVR/XVR/NVR Chinese CCTV Surveillance** and restart Home Assistant.
+
+### Manual
+
+Copy `custom_components/sofia_dvr` to `/config/custom_components/` and restart Home Assistant.
+
+## Configuration
+
+[![Add integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=sofia_dvr)
+
+Settings → Devices & services → Add integration → **DVR/XVR/NVR Chinese CCTV Surveillance**, then enter host, port (34567), username and password (empty if the device has none). "MD5 (Sofia)" password hashing works for almost all devices.
+
+### Options
+
+| Option | Default | |
+|---|---|---|
+| Motion sensors | on | |
+| Alarm push from the recorder | on | Off = motion only via polling |
+| Motion polling without push | 5 s | Used when push is unavailable or off. `0` = no polling |
+| Human detection sensors | off | Requires alarm push |
+| Video loss sensors | off | |
+| Recording sensors | off | |
+| RTSP stream, port, main/extra stream | on, 554, main | |
+| RTSP URL template | XMEye default | Placeholders: `{host} {port} {username} {password} {channel}` (1-based) `{channel0}` (0-based) `{stream}` (0 main, 1 extra) |
+
+Disabled sensor types are removed from Home Assistant and come back with the same entity IDs when re-enabled.
+
+## Examples
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.gate_motion
+    to: "on"
+actions:
+  - action: notify.mobile_app_phone
+    data:
+      message: "Motion at the gate"
+      data:
+        image: /api/camera_proxy/camera.gate
+```
+
+```yaml
+action: sofia_dvr.ptz
+target:
+  entity_id: camera.gate
+data:
+  command: GotoPreset   # or DirectionLeft, ZoomTile, FocusNear, ...
+  preset: 2
+```
+
+## Troubleshooting
+
+```yaml
+logger:
+  logs:
+    custom_components.sofia_dvr: debug
+```
+
+- No snapshot: some firmwares don't support OPSNAP — the integration then grabs a frame from RTSP (needs the RTSP stream enabled).
+- No instant motion: check the `alarm_push` / `polling` attributes of the motion sensor. If push isn't supported, polling is used.
+
+## Credits & license
+
+- **Original author of the protocol implementation:** [667bdrm](https://github.com/667bdrm) — [sofiactl](https://github.com/667bdrm/sofiactl), Copyright © 2014–2021 667bdrm, dual-licensed GPL-2.0 / commercial.
+- sofiactl itself credits these protocol references: [mondwan/cpp-surveillance-cli](https://github.com/mondwan/cpp-surveillance-cli), [charmyin/IPCTimeLapse](https://github.com/charmyin/IPCTimeLapse), [tothi/pwn-hisilicon-dvr](https://github.com/tothi/pwn-hisilicon-dvr) (password hashing), [NeiroNx/python-dvr](https://github.com/NeiroNx/python-dvr), [OpenIPC/camerasrnd](https://github.com/OpenIPC/camerasrnd).
+- This integration is a derivative work of sofiactl and is distributed under **GPL-2.0** (see [LICENSE](LICENSE) and [NOTICE](NOTICE)).
+
+Not affiliated with XiongMai Technology.

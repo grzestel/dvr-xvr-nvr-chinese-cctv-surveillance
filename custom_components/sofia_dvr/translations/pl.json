@@ -1,0 +1,156 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Rejestrator Sofia / XMEye",
+        "description": "Połączenie przez protokół CMS (jak sofiactl / aplikacja CMS).",
+        "data": {
+          "host": "Adres IP / host",
+          "port": "Port CMS (DVRIP)",
+          "username": "Użytkownik",
+          "password": "Hasło",
+          "hash_type": "Sposób wysyłania hasła"
+        },
+        "data_description": {
+          "host": "Adres rejestratora lub kamery XMEye/Sofia.",
+          "port": "Domyślnie 34567.",
+          "password": "Puste, jeśli urządzenie nie ma hasła.",
+          "hash_type": "Prawie wszystkie urządzenia używają MD5 (Sofia)."
+        }
+      },
+      "reconfigure": {
+        "title": "Zmień połączenie",
+        "data": {
+          "host": "Adres IP / host",
+          "port": "Port CMS (DVRIP)",
+          "username": "Użytkownik",
+          "password": "Hasło",
+          "hash_type": "Sposób wysyłania hasła"
+        },
+        "data_description": {
+          "host": "Adres rejestratora lub kamery XMEye/Sofia.",
+          "port": "Domyślnie 34567.",
+          "password": "Puste, jeśli urządzenie nie ma hasła.",
+          "hash_type": "Prawie wszystkie urządzenia używają MD5 (Sofia)."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Ponowne logowanie",
+        "description": "Urządzenie odrzuciło dane logowania.",
+        "data": {
+          "username": "Użytkownik",
+          "password": "Hasło"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nie można połączyć się z urządzeniem.",
+      "invalid_auth": "Nieprawidłowy użytkownik lub hasło.",
+      "unknown": "Nieoczekiwany błąd."
+    },
+    "abort": {
+      "already_configured": "To urządzenie jest już skonfigurowane.",
+      "reauth_successful": "Zalogowano ponownie.",
+      "reconfigure_successful": "Zapisano nowe ustawienia.",
+      "unique_id_mismatch": "To inne urządzenie (inny numer seryjny)."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opcje",
+        "data": {
+          "motion_enabled": "Czujniki ruchu",
+          "alarm_push": "Alarmy push z rejestratora (natychmiastowe)",
+          "motion_poll_interval": "Odpytywanie ruchu bez push",
+          "human_enabled": "Czujniki wykrycia osoby",
+          "video_loss_enabled": "Czujniki utraty obrazu",
+          "recording_enabled": "Czujniki nagrywania",
+          "rtsp_enabled": "Włącz strumień wideo RTSP",
+          "rtsp_port": "Port RTSP",
+          "rtsp_stream": "Strumień",
+          "rtsp_url_template": "Szablon adresu RTSP"
+        },
+        "data_description": {
+          "alarm_push": "Wyłącz, jeśli rejestrator wysyła błędne alarmy; wtedy ruch jest odpytywany.",
+          "motion_poll_interval": "Co ile sekund pytać o ruch, gdy push nie działa lub jest wyłączony. 0 = nie odpytuj.",
+          "human_enabled": "Działa tylko z alarmami push.",
+          "rtsp_url_template": "Zmienne: {host} {port} {username} {password} {channel} (od 1) {channel0} (od 0) {stream} (0 główny, 1 dodatkowy)."
+        }
+      }
+    }
+  },
+  "selector": {
+    "hash_type": {
+      "options": {
+        "md5": "MD5 (Sofia)",
+        "plain": "Jawny tekst"
+      }
+    },
+    "rtsp_stream": {
+      "options": {
+        "main": "Główny (wysoka jakość)",
+        "extra": "Dodatkowy (niska jakość)"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "motion": {
+        "name": "Ruch"
+      },
+      "human": {
+        "name": "Wykrycie osoby"
+      },
+      "video_loss": {
+        "name": "Utrata obrazu"
+      },
+      "recording": {
+        "name": "Nagrywanie"
+      }
+    },
+    "sensor": {
+      "disk_total": {
+        "name": "Dysk – pojemność"
+      },
+      "disk_free": {
+        "name": "Dysk – wolne miejsce"
+      },
+      "disk_used": {
+        "name": "Dysk – zajętość"
+      },
+      "last_boot": {
+        "name": "Ostatnie uruchomienie"
+      }
+    },
+    "button": {
+      "sync_time": {
+        "name": "Synchronizuj czas"
+      }
+    }
+  },
+  "services": {
+    "ptz": {
+      "name": "Sterowanie PTZ",
+      "description": "Obrót, zoom, ostrość lub presety kamery PTZ.",
+      "fields": {
+        "command": {
+          "name": "Komenda",
+          "description": "Ruch kamery albo operacja na presecie."
+        },
+        "preset": {
+          "name": "Preset",
+          "description": "Numer presetu (dla GotoPreset/SetPreset/ClearPreset)."
+        },
+        "step": {
+          "name": "Prędkość",
+          "description": "Prędkość ruchu 1–8."
+        },
+        "duration": {
+          "name": "Czas ruchu",
+          "description": "Ile sekund trwa ruch przed zatrzymaniem."
+        }
+      }
+    }
+  }
+}

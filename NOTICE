@@ -1,0 +1,17 @@
+DVR/XVR/NVR Chinese CCTV Surveillance - integration for Home Assistant
+https://github.com/grzestel/dvr-xvr-nvr-chinese-cctv-surveillance
+
+This project is a derivative work of sofiactl:
+
+    sofiactl - open source cross-platform tool and sdk to control Sofia
+    powered Hi35xx DVR devices
+    https://github.com/667bdrm/sofiactl
+    Copyright (C) 2014-2021 667bdrm
+    Dual licensed under GNU General Public License 2 and commercial license
+
+The protocol implementation in custom_components/sofia_dvr/sofia.py
+(packet format, Sofia MD5 password hash, message IDs, error codes and
+command payloads) was ported from sofiactl.pl to Python.
+
+This project is distributed under the GNU General Public License,
+version 2 (see LICENSE).
