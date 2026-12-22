@@ -22,8 +22,6 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
-          # Brand icons are only required for inclusion in the default HACS list
-          ignore: brands
 
   tests:
     name: Tests
