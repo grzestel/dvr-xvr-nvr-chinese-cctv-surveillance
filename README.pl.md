@@ -259,6 +259,207 @@ data:
   preset: 2
 ```
 
+#### Wszystkie komendy `sofia_dvr.ptz`
+
+| Komenda | Co robi | Używa |
+|---|---|---|
+| `DirectionUp` | Obrót w górę | `step`, `duration` |
+| `DirectionDown` | Obrót w dół | `step`, `duration` |
+| `DirectionLeft` | Obrót w lewo | `step`, `duration` |
+| `DirectionRight` | Obrót w prawo | `step`, `duration` |
+| `DirectionLeftUp` | Skos: w lewo i w górę | `step`, `duration` |
+| `DirectionLeftDown` | Skos: w lewo i w dół | `step`, `duration` |
+| `DirectionRightUp` | Skos: w prawo i w górę | `step`, `duration` |
+| `DirectionRightDown` | Skos: w prawo i w dół | `step`, `duration` |
+| `ZoomTile` | Przybliżenie (zoom in) | `step`, `duration` |
+| `ZoomWide` | Oddalenie (zoom out) | `step`, `duration` |
+| `FocusNear` | Ostrość bliżej | `step`, `duration` |
+| `FocusFar` | Ostrość dalej | `step`, `duration` |
+| `IrisLarge` | Otwarcie przysłony (jaśniejszy obraz) | `step`, `duration` |
+| `IrisSmall` | Zamknięcie przysłony (ciemniejszy obraz) | `step`, `duration` |
+| `GotoPreset` | Przejście do zapisanej pozycji (presetu) | `preset` |
+| `SetPreset` | Zapis bieżącej pozycji jako preset | `preset` |
+| `ClearPreset` | Usunięcie zapisanego presetu | `preset` |
+
+Parametry:
+
+| Parametr | Domyślnie | Zakres | Znaczenie |
+|---|---|---|---|
+| `command` | – (wymagany) | patrz wyżej | Co zrobić |
+| `preset` | 0 | 0–255 | Numer presetu, tylko dla `GotoPreset`, `SetPreset`, `ClearPreset` |
+| `step` | 5 | 1–8 | Prędkość ruchu |
+| `duration` | 0,5 | 0,1–10 s | Ile trwa ruch, zanim integracja wyśle *stop* |
+
+Komendy ruchu ruszają kamerą, czekają `duration` sekund i zatrzymują ją. Komendy presetów wykonują się raz. To, czy działa zoom, ostrość i przysłona, zależy od kamery. W NVR kanał musi mieć ustawiony protokół PTZ w rejestratorze, inaczej usługa zwróci błąd *PTZ protocol not set*.
+
+Przykład – zapis bieżącej pozycji jako preset 3:
+```yaml
+action: sofia_dvr.ptz
+target:
+  entity_id: camera.brama
+data:
+  command: SetPreset
+  preset: 3
+```
+
+#### Więcej przykładów PTZ
+
+Skos w prawo i w górę, szybko (prędkość 8) przez 1,5 s:
+```yaml
+action: sofia_dvr.ptz
+target:
+  entity_id: camera.brama
+data:
+  command: DirectionRightUp
+  step: 8
+  duration: 1.5
+```
+
+Przybliżenie przez 2 s, powoli:
+```yaml
+action: sofia_dvr.ptz
+target:
+  entity_id: camera.brama
+data:
+  command: ZoomTile
+  step: 2
+  duration: 2
+```
+
+Oddalenie do szerokiego kadru (długi ruch):
+```yaml
+action: sofia_dvr.ptz
+target:
+  entity_id: camera.brama
+data:
+  command: ZoomWide
+  duration: 6
+```
+
+Lekka korekta ostrości i rozjaśnienie obrazu:
+```yaml
+- action: sofia_dvr.ptz
+  target:
+    entity_id: camera.brama
+  data:
+    command: FocusFar
+    duration: 0.3
+- action: sofia_dvr.ptz
+  target:
+    entity_id: camera.brama
+  data:
+    command: IrisLarge
+    duration: 0.5
+```
+
+Usunięcie presetu 4:
+```yaml
+action: sofia_dvr.ptz
+target:
+  entity_id: camera.brama
+data:
+  command: ClearPreset
+  preset: 4
+```
+
+Automatyzacja: ruch przy furtce → kamera PTZ obraca się na preset 2, a po 2 minutach bez ruchu wraca na preset 1:
+```yaml
+alias: PTZ na furtkę przy ruchu
+mode: restart
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.furtka_ruch
+    to: "on"
+actions:
+  - action: sofia_dvr.ptz
+    target:
+      entity_id: camera.brama
+    data:
+      command: GotoPreset
+      preset: 2
+  - wait_for_trigger:
+      - trigger: state
+        entity_id: binary_sensor.furtka_ruch
+        to: "off"
+        for: "00:02:00"
+  - action: sofia_dvr.ptz
+    target:
+      entity_id: camera.brama
+    data:
+      command: GotoPreset
+      preset: 1
+```
+
+Skrypt: patrol po presetach 1–4, po 20 s na każdym (uruchamiaj np. w nocy z automatyzacji):
+```yaml
+alias: Patrol PTZ
+mode: single
+sequence:
+  - repeat:
+      for_each: [1, 2, 3, 4]
+      sequence:
+        - action: sofia_dvr.ptz
+          target:
+            entity_id: camera.brama
+          data:
+            command: GotoPreset
+            preset: "{{ repeat.item }}"
+        - delay: "00:00:20"
+```
+
+Automatyzacja: o 22:00 kamera wraca na preset 1 (pozycja nocna):
+```yaml
+alias: PTZ pozycja nocna
+triggers:
+  - trigger: time
+    at: "22:00:00"
+actions:
+  - action: sofia_dvr.ptz
+    target:
+      entity_id: camera.brama
+    data:
+      command: GotoPreset
+      preset: 1
+```
+
+Przycisk na dashboardzie, który wywołuje usługę bez przełącznika PTZ (np. „Furtka” = preset 2):
+```yaml
+type: button
+name: Furtka
+icon: mdi:door
+tap_action:
+  action: perform-action
+  perform_action: sofia_dvr.ptz
+  target:
+    entity_id: camera.brama
+  data:
+    command: GotoPreset
+    preset: 2
+```
+
+Przytrzymanie przycisku przesuwa dłużej (tap = krótki ruch, hold = długi):
+```yaml
+type: button
+name: W lewo
+icon: mdi:arrow-left-bold
+tap_action:
+  action: perform-action
+  perform_action: sofia_dvr.ptz
+  target:
+    entity_id: camera.brama
+  data:
+    command: DirectionLeft
+    duration: 0.3
+hold_action:
+  action: perform-action
+  perform_action: sofia_dvr.ptz
+  target:
+    entity_id: camera.brama
+  data:
+    command: DirectionLeft
+    duration: 2
+```
+
 ## Diagnostyka
 
 **Pobierz diagnostykę** (Ustawienia → Urządzenia i usługi → DVR/XVR/NVR Chinese CCTV Surveillance → ⋮) odczytuje z rejestratora ustawienia kodowania i kanałów IP (tylko odczyt; hasła, adresy IP i numery seryjne są ukryte). Dołącz ją do zgłoszenia, gdy coś nie działa z Twoim urządzeniem.

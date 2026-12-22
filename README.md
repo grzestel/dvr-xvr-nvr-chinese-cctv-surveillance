@@ -220,6 +220,207 @@ data:
   preset: 2
 ```
 
+#### All `sofia_dvr.ptz` commands
+
+| Command | What it does | Uses |
+|---|---|---|
+| `DirectionUp` | Tilt up | `step`, `duration` |
+| `DirectionDown` | Tilt down | `step`, `duration` |
+| `DirectionLeft` | Pan left | `step`, `duration` |
+| `DirectionRight` | Pan right | `step`, `duration` |
+| `DirectionLeftUp` | Diagonal: left and up | `step`, `duration` |
+| `DirectionLeftDown` | Diagonal: left and down | `step`, `duration` |
+| `DirectionRightUp` | Diagonal: right and up | `step`, `duration` |
+| `DirectionRightDown` | Diagonal: right and down | `step`, `duration` |
+| `ZoomTile` | Zoom in (tele) | `step`, `duration` |
+| `ZoomWide` | Zoom out (wide) | `step`, `duration` |
+| `FocusNear` | Focus closer | `step`, `duration` |
+| `FocusFar` | Focus further | `step`, `duration` |
+| `IrisLarge` | Open the iris (brighter image) | `step`, `duration` |
+| `IrisSmall` | Close the iris (darker image) | `step`, `duration` |
+| `GotoPreset` | Move to a saved preset position | `preset` |
+| `SetPreset` | Save the current position as a preset | `preset` |
+| `ClearPreset` | Delete a saved preset | `preset` |
+
+Parameters:
+
+| Parameter | Default | Range | Meaning |
+|---|---|---|---|
+| `command` | – (required) | see above | What to do |
+| `preset` | 0 | 0–255 | Preset number, only for `GotoPreset`, `SetPreset`, `ClearPreset` |
+| `step` | 5 | 1–8 | Speed of the movement |
+| `duration` | 0.5 | 0.1–10 s | How long the movement lasts before the integration sends *stop* |
+
+Movement commands start moving, wait `duration` seconds and stop. Preset commands run once. Whether zoom, focus and iris work depends on the camera; on an NVR the channel must have a PTZ protocol set on the recorder, otherwise the service fails with *PTZ protocol not set*.
+
+Example – save the current position as preset 3:
+```yaml
+action: sofia_dvr.ptz
+target:
+  entity_id: camera.gate
+data:
+  command: SetPreset
+  preset: 3
+```
+
+#### More PTZ examples
+
+Diagonal right and up, fast (speed 8) for 1.5 s:
+```yaml
+action: sofia_dvr.ptz
+target:
+  entity_id: camera.gate
+data:
+  command: DirectionRightUp
+  step: 8
+  duration: 1.5
+```
+
+Zoom in for 2 s, slowly:
+```yaml
+action: sofia_dvr.ptz
+target:
+  entity_id: camera.gate
+data:
+  command: ZoomTile
+  step: 2
+  duration: 2
+```
+
+Zoom out to the widest view (long move):
+```yaml
+action: sofia_dvr.ptz
+target:
+  entity_id: camera.gate
+data:
+  command: ZoomWide
+  duration: 6
+```
+
+Small focus correction and a brighter image:
+```yaml
+- action: sofia_dvr.ptz
+  target:
+    entity_id: camera.gate
+  data:
+    command: FocusFar
+    duration: 0.3
+- action: sofia_dvr.ptz
+  target:
+    entity_id: camera.gate
+  data:
+    command: IrisLarge
+    duration: 0.5
+```
+
+Delete preset 4:
+```yaml
+action: sofia_dvr.ptz
+target:
+  entity_id: camera.gate
+data:
+  command: ClearPreset
+  preset: 4
+```
+
+Automation: motion at the door → PTZ camera turns to preset 2, and returns to preset 1 after 2 minutes without motion:
+```yaml
+alias: PTZ to the door on motion
+mode: restart
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.door_motion
+    to: "on"
+actions:
+  - action: sofia_dvr.ptz
+    target:
+      entity_id: camera.gate
+    data:
+      command: GotoPreset
+      preset: 2
+  - wait_for_trigger:
+      - trigger: state
+        entity_id: binary_sensor.door_motion
+        to: "off"
+        for: "00:02:00"
+  - action: sofia_dvr.ptz
+    target:
+      entity_id: camera.gate
+    data:
+      command: GotoPreset
+      preset: 1
+```
+
+Script: patrol presets 1–4, 20 s on each (run it e.g. at night from an automation):
+```yaml
+alias: PTZ patrol
+mode: single
+sequence:
+  - repeat:
+      for_each: [1, 2, 3, 4]
+      sequence:
+        - action: sofia_dvr.ptz
+          target:
+            entity_id: camera.gate
+          data:
+            command: GotoPreset
+            preset: "{{ repeat.item }}"
+        - delay: "00:00:20"
+```
+
+Automation: at 22:00 the camera returns to preset 1 (night position):
+```yaml
+alias: PTZ night position
+triggers:
+  - trigger: time
+    at: "22:00:00"
+actions:
+  - action: sofia_dvr.ptz
+    target:
+      entity_id: camera.gate
+    data:
+      command: GotoPreset
+      preset: 1
+```
+
+Dashboard button calling the service directly, without the PTZ switch (e.g. “Door” = preset 2):
+```yaml
+type: button
+name: Door
+icon: mdi:door
+tap_action:
+  action: perform-action
+  perform_action: sofia_dvr.ptz
+  target:
+    entity_id: camera.gate
+  data:
+    command: GotoPreset
+    preset: 2
+```
+
+Tap moves a little, hold moves longer:
+```yaml
+type: button
+name: Left
+icon: mdi:arrow-left-bold
+tap_action:
+  action: perform-action
+  perform_action: sofia_dvr.ptz
+  target:
+    entity_id: camera.gate
+  data:
+    command: DirectionLeft
+    duration: 0.3
+hold_action:
+  action: perform-action
+  perform_action: sofia_dvr.ptz
+  target:
+    entity_id: camera.gate
+  data:
+    command: DirectionLeft
+    duration: 2
+```
+
 ## Troubleshooting
 
 **Download diagnostics** (Settings → Devices & services → DVR/XVR/NVR Chinese CCTV Surveillance → ⋮) reads the recorder's encoding and IP-channel settings (read-only; passwords, IPs and serial numbers are redacted). Attach it to an issue when a feature does not work with your device.
