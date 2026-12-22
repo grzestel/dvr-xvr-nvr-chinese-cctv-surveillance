@@ -75,7 +75,7 @@
           "alarm_push": "Turn off if the recorder sends bad alarms; motion will be polled instead.",
           "motion_poll_interval": "How often to poll motion when push is unavailable or off. 0 = no polling.",
           "human_enabled": "Works only with alarm push.",
-          "rtsp_url_template": "Placeholders: {host} {port} {username} {password} {channel} (1-based) {channel0} (0-based) {stream} (0 main, 1 extra)."
+          "rtsp_url_template": "Placeholders (write them in curly braces): host, port, username, password, channel (1-based), channel0 (0-based), stream (0 main, 1 extra)."
         }
       }
     }

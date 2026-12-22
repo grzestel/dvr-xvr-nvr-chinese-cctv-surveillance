@@ -26,7 +26,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SofiaConfigEntry) -> boo
 
     # Register the main device first so channel devices can reference it (via_device).
     info = coordinator.data.system_info
-    dr.async_get(hass).async_get_or_create(
+    main_device = dr.async_get(hass).async_get_or_create(
         config_entry_id=entry.entry_id,
         identifiers={(DOMAIN, coordinator.serial)},
         manufacturer="XiongMai (Sofia)",
@@ -36,8 +36,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: SofiaConfigEntry) -> boo
         name=entry.title,
     )
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    _link_channel_devices(hass, entry, main_device.id)
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     return True
+
+
+def _link_channel_devices(
+    hass: HomeAssistant, entry: SofiaConfigEntry, main_id: str
+) -> None:
+    """Show channel devices as connected via the recorder."""
+    registry = dr.async_get(hass)
+    for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
+        if device.id != main_id and device.via_device_id != main_id:
+            registry.async_update_device(device.id, via_device_id=main_id)
 
 
 async def _async_reload(hass: HomeAssistant, entry: SofiaConfigEntry) -> None:

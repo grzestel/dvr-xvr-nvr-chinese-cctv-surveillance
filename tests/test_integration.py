@@ -39,6 +39,9 @@ async def test_flow_and_setup(hass: HomeAssistant, dvr):
         print(k, "=", v)
     devs = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
     print("DEVICES", sorted(d.name for d in devs))
+    main = [d for d in devs if d.name.startswith("MBD")][0]
+    assert all(d.via_device_id == main.id for d in devs if d.id != main.id)
+    assert len([e for e in states if e.startswith("camera.")]) == 4
 
     # motion via push
     await dvr.push_alarm(2, "VideoMotion", "Start")

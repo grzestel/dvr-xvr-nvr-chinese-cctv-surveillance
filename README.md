@@ -9,7 +9,7 @@
 Native Home Assistant integration for XiongMai **"Sofia"** DVRs, NVRs and IP cameras (XMEye / CMS / DVRIP protocol, port **34567**). It talks to the device directly — no Perl, MQTT or separate alarm server. The protocol implementation is a Python/asyncio port of [sofiactl](https://github.com/667bdrm/sofiactl).
 
 > [!NOTE]
-> **Based on [sofiactl](https://github.com/667bdrm/sofiactl) by [667bdrm](https://github.com/667bdrm).**
+> **Based on [sofiactl](https://gitlab.com/667bdrm/sofiactl) by 667bdrm** ([GitLab](https://gitlab.com/667bdrm/sofiactl), [GitHub mirror](https://github.com/667bdrm/sofiactl)).
 > All protocol knowledge used here — packet format, the Sofia MD5 password hash, message IDs, error codes, alarm, snapshot, PTZ, reboot and time-sync commands — comes from that project. This integration is a Python/asyncio port of it for Home Assistant. Thank you to the original author and the sofiactl contributors!
 
 ## Features
@@ -152,7 +152,7 @@ logger:
 
 ## Credits & license
 
-- **Original author of the protocol implementation:** [667bdrm](https://github.com/667bdrm) — [sofiactl](https://github.com/667bdrm/sofiactl), Copyright © 2014–2021 667bdrm, dual-licensed GPL-2.0 / commercial.
+- **Original author of the protocol implementation:** 667bdrm — [sofiactl on GitLab](https://gitlab.com/667bdrm/sofiactl) (also on [GitHub](https://github.com/667bdrm/sofiactl)), Copyright © 2014–2021 667bdrm, dual-licensed GPL-2.0 / commercial.
 - sofiactl itself credits these protocol references: [mondwan/cpp-surveillance-cli](https://github.com/mondwan/cpp-surveillance-cli), [charmyin/IPCTimeLapse](https://github.com/charmyin/IPCTimeLapse), [tothi/pwn-hisilicon-dvr](https://github.com/tothi/pwn-hisilicon-dvr) (password hashing), [NeiroNx/python-dvr](https://github.com/NeiroNx/python-dvr), [OpenIPC/camerasrnd](https://github.com/OpenIPC/camerasrnd).
 - This integration is a derivative work of sofiactl and is distributed under **GPL-2.0** (see [LICENSE](LICENSE) and [NOTICE](NOTICE)).
 

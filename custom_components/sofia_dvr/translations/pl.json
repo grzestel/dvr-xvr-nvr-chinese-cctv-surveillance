@@ -75,7 +75,7 @@
           "alarm_push": "Wyłącz, jeśli rejestrator wysyła błędne alarmy; wtedy ruch jest odpytywany.",
           "motion_poll_interval": "Co ile sekund pytać o ruch, gdy push nie działa lub jest wyłączony. 0 = nie odpytuj.",
           "human_enabled": "Działa tylko z alarmami push.",
-          "rtsp_url_template": "Zmienne: {host} {port} {username} {password} {channel} (od 1) {channel0} (od 0) {stream} (0 główny, 1 dodatkowy)."
+          "rtsp_url_template": "Zmienne (wpisuj je w nawiasach klamrowych): host, port, username, password, channel (od 1), channel0 (od 0), stream (0 główny, 1 dodatkowy)."
         }
       }
     }

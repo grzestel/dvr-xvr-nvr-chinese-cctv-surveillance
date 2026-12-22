@@ -5,7 +5,7 @@
 Natywna integracja dla rejestratorów i kamer XiongMai („Sofia”, aplikacja XMEye / CMS), zbudowana na protokole z projektu **sofiactl**. Rozmawia z urządzeniem bezpośrednio przez port CMS (domyślnie **34567**), bez Perla, MQTT i serwera alarmów.
 
 > [!NOTE]
-> **Na podstawie [sofiactl](https://github.com/667bdrm/sofiactl) autorstwa [667bdrm](https://github.com/667bdrm).**
+> **Na podstawie [sofiactl](https://gitlab.com/667bdrm/sofiactl) autorstwa 667bdrm** ([GitLab](https://gitlab.com/667bdrm/sofiactl), [kopia na GitHubie](https://github.com/667bdrm/sofiactl)).
 > Cała wiedza o protokole użyta w tej integracji — format pakietów, hash hasła MD5-Sofia, numery komunikatów, kody błędów, komendy alarmów, snapshotu, PTZ, restartu i ustawiania czasu — pochodzi z tego projektu. Ta integracja to jego port do Pythona (asyncio) dla Home Assistanta. Podziękowania dla autora i współtwórców sofiactl!
 
 ## Co daje
@@ -171,6 +171,6 @@ logger:
 
 ## Autor źródła i licencja
 
-- **Autor oryginalnej implementacji protokołu:** [667bdrm](https://github.com/667bdrm) — [sofiactl](https://github.com/667bdrm/sofiactl), Copyright © 2014–2021 667bdrm, podwójna licencja GPL-2.0 / komercyjna.
+- **Autor oryginalnej implementacji protokołu:** 667bdrm — [sofiactl na GitLabie](https://gitlab.com/667bdrm/sofiactl) (także na [GitHubie](https://github.com/667bdrm/sofiactl)), Copyright © 2014–2021 667bdrm, podwójna licencja GPL-2.0 / komercyjna.
 - sofiactl sam wymienia jako źródła wiedzy o protokole: [mondwan/cpp-surveillance-cli](https://github.com/mondwan/cpp-surveillance-cli), [charmyin/IPCTimeLapse](https://github.com/charmyin/IPCTimeLapse), [tothi/pwn-hisilicon-dvr](https://github.com/tothi/pwn-hisilicon-dvr) (hash hasła), [NeiroNx/python-dvr](https://github.com/NeiroNx/python-dvr), [OpenIPC/camerasrnd](https://github.com/OpenIPC/camerasrnd).
 - Ta integracja jest utworem zależnym od sofiactl i jest udostępniana na licencji **GPL-2.0** (pliki [LICENSE](LICENSE) i [NOTICE](NOTICE)).

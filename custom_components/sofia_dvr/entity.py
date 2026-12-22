@@ -40,7 +40,8 @@ class SofiaEntity(CoordinatorEntity[SofiaCoordinator]):
                     manufacturer="XiongMai (Sofia)",
                     model=f"Kanał {channel + 1}",
                     name=coordinator.channel_title(channel),
-                    via_device=(DOMAIN, serial),
+                    # Linked to the recorder in __init__.py (via_device_id); the
+                    # via_device key is rejected by Home Assistant 2026.12+.
                 )
             else:
                 self._attr_device_info = main_device

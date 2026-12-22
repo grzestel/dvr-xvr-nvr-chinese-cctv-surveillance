@@ -1,7 +1,7 @@
 """Async client for XiongMai "Sofia" DVR/NVR/IPC devices (CMS/DVRIP protocol, port 34567).
 
 Original protocol implementation: sofiactl, Copyright (C) 2014-2021 667bdrm,
-https://github.com/667bdrm/sofiactl (GPL-2.0). This file is a Python port of it.
+https://gitlab.com/667bdrm/sofiactl (GPL-2.0). This file is a Python port of it.
 
 Packet layout (little endian, 20 byte header):
     B  head_flag (0xFF)
