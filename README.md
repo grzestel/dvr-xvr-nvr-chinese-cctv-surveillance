@@ -89,6 +89,14 @@ Native Home Assistant integration for XiongMai **"Sofia"** DVRs, NVRs and IP cam
 
 ## Cheap Chinese DVRs, NVRs and IP cameras on HiSilicon chips (XiongMai Sofia)
 
+### ✅ Tested with this integration
+
+| Device | Manufacturer | Type | Firmware | Verified |
+|---|---|---|---|---|
+| NBD8008R-PL | SMAR IP | NVR, 16 channels | V4.03.R11.345B1202.12001.130000.0000000 | Login, 16 channels with names from the NVR, main and sub stream cameras (live view and snapshots), motion sensors, disk and last-boot sensors, PTZ control (Home Assistant 2026.12) |
+
+Stream resolution sensors are not available on this NVR (it does not report encoding settings for IP channels).
+
 ### ✅ Tested with sofiactl
 
 Hardware listed as tested in [sofiactl](https://github.com/667bdrm/sofiactl#tested-hardware) by its author. These were tested with sofiactl, not with this integration — but they use the same protocol, so they should work.

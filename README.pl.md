@@ -86,6 +86,14 @@ Dodatkowo:
 
 ## Cheap Chinese DVRs, NVRs and IP cameras on HiSilicon chips (XiongMai Sofia)
 
+### ✅ Przetestowane z tą integracją
+
+| Urządzenie | Producent | Typ | Oprogramowanie | Sprawdzone |
+|---|---|---|---|---|
+| NBD8008R-PL | SMAR IP | NVR, 16 kanałów | V4.03.R11.345B1202.12001.130000.0000000 | Logowanie, 16 kanałów z nazwami z rejestratora, kamery ze strumieniem głównym i sub (obraz na żywo i zdjęcia), czujniki ruchu, czujniki dysku i ostatniego uruchomienia, sterowanie PTZ (Home Assistant 2026.12) |
+
+Czujniki rozdzielczości strumieni nie działają na tym rejestratorze (nie podaje ustawień kodowania dla kanałów IP).
+
 ### ✅ Przetestowane z sofiactl
 
 Sprzęt, który autor [sofiactl](https://github.com/667bdrm/sofiactl#tested-hardware) wymienia jako przetestowany. Był sprawdzany z sofiactl, a nie z tą integracją, ale używa tego samego protokołu, więc powinien działać.
