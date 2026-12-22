@@ -34,7 +34,9 @@ from .const import (
     DEFAULT_POLL_INTERVAL,
     CONF_RTSP_ENABLED,
     CONF_RTSP_PORT,
-    CONF_RTSP_STREAM,
+    CONF_CAMERA_MAIN,
+    CONF_ENCODING_ENABLED,
+    CONF_CAMERA_SUB,
     CONF_RTSP_URL_TEMPLATE,
     DEFAULT_PORT,
     DEFAULT_RTSP_PORT,
@@ -43,8 +45,7 @@ from .const import (
     DOMAIN,
     HASH_MD5,
     HASH_PLAIN,
-    STREAM_EXTRA,
-    STREAM_MAIN,
+    camera_streams,
 )
 from .sofia import SofiaAuthError, SofiaClient, SofiaError
 
@@ -181,10 +182,17 @@ class SofiaOptionsFlow(OptionsFlow):
     """Sensor and RTSP stream options."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        errors: dict[str, str] = {}
         if user_input is not None:
             user_input[CONF_POLL_INTERVAL] = int(user_input[CONF_POLL_INTERVAL])
-            return self.async_create_entry(data=user_input)
-        opts = self.config_entry.options
+            if not user_input.get(CONF_CAMERA_MAIN) and not user_input.get(CONF_CAMERA_SUB):
+                errors["base"] = "no_camera_stream"
+            else:
+                return self.async_create_entry(data=user_input)
+        opts = {**self.config_entry.options, **(user_input or {})}
+        main, sub = camera_streams(self.config_entry.options)
+        if user_input:
+            main, sub = user_input.get(CONF_CAMERA_MAIN, main), user_input.get(CONF_CAMERA_SUB, sub)
         return self.async_show_form(
             step_id="init",
             data_schema=vol.Schema(
@@ -211,23 +219,20 @@ class SofiaOptionsFlow(OptionsFlow):
                     vol.Required(
                         CONF_RECORDING_ENABLED, default=opts.get(CONF_RECORDING_ENABLED, False)
                     ): bool,
+                    vol.Required(
+                        CONF_ENCODING_ENABLED, default=opts.get(CONF_ENCODING_ENABLED, True)
+                    ): bool,
                     vol.Required(CONF_RTSP_ENABLED, default=opts.get(CONF_RTSP_ENABLED, True)): bool,
                     vol.Required(
                         CONF_RTSP_PORT, default=opts.get(CONF_RTSP_PORT, DEFAULT_RTSP_PORT)
                     ): vol.Coerce(int),
-                    vol.Required(
-                        CONF_RTSP_STREAM, default=opts.get(CONF_RTSP_STREAM, STREAM_MAIN)
-                    ): SelectSelector(
-                        SelectSelectorConfig(
-                            options=[STREAM_MAIN, STREAM_EXTRA],
-                            translation_key="rtsp_stream",
-                            mode=SelectSelectorMode.DROPDOWN,
-                        )
-                    ),
+                    vol.Required(CONF_CAMERA_MAIN, default=main): bool,
+                    vol.Required(CONF_CAMERA_SUB, default=sub): bool,
                     vol.Required(
                         CONF_RTSP_URL_TEMPLATE,
                         default=opts.get(CONF_RTSP_URL_TEMPLATE, DEFAULT_RTSP_TEMPLATE),
                     ): str,
                 }
             ),
+            errors=errors,
         )

@@ -12,18 +12,17 @@ from homeassistant.components.ffmpeg import async_get_image
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import entity_platform
+from homeassistant.helpers import entity_platform, entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .const import (
     CONF_RTSP_ENABLED,
     CONF_RTSP_PORT,
-    CONF_RTSP_STREAM,
     CONF_RTSP_URL_TEMPLATE,
     DEFAULT_RTSP_PORT,
     DEFAULT_RTSP_TEMPLATE,
     SERVICE_PTZ,
-    STREAM_EXTRA,
+    camera_streams,
 )
 from .coordinator import SofiaConfigEntry, SofiaCoordinator
 from .entity import SofiaEntity
@@ -40,9 +39,24 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
-    async_add_entities(
-        SofiaCamera(coordinator, ch) for ch in range(coordinator.channel_count)
-    )
+    main, sub = camera_streams(entry.options)
+
+    # Remove camera entities of a stream that was switched off in the options.
+    registry = er.async_get(hass)
+    for reg_entry in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if reg_entry.domain != "camera":
+            continue
+        is_sub = reg_entry.unique_id.endswith("_camera_sub")
+        if (is_sub and not sub) or (not is_sub and not main):
+            registry.async_remove(reg_entry.entity_id)
+
+    entities: list[SofiaCamera] = []
+    for ch in range(coordinator.channel_count):
+        if main:
+            entities.append(SofiaCamera(coordinator, ch, sub_stream=False))
+        if sub:
+            entities.append(SofiaCamera(coordinator, ch, sub_stream=True))
+    async_add_entities(entities)
 
     platform = entity_platform.async_get_current_platform()
     platform.async_register_entity_service(
@@ -60,13 +74,19 @@ async def async_setup_entry(
 
 
 class SofiaCamera(SofiaEntity, Camera):
-    """One DVR channel."""
+    """One DVR channel, main stream (named after the channel) or sub stream."""
 
-    _attr_name = None
-
-    def __init__(self, coordinator: SofiaCoordinator, channel: int) -> None:
-        SofiaEntity.__init__(self, coordinator, "camera", channel)
+    def __init__(
+        self, coordinator: SofiaCoordinator, channel: int, sub_stream: bool = False
+    ) -> None:
+        # Main stream keeps the original unique id, so existing camera entities stay.
+        SofiaEntity.__init__(self, coordinator, "camera_sub" if sub_stream else "camera", channel)
         Camera.__init__(self)
+        self._sub_stream = sub_stream
+        if sub_stream:
+            self._attr_translation_key = "sub_stream"  # translated name: "Sub"
+        else:
+            self._attr_name = None  # just the channel (device) name
         opts = coordinator.config_entry.options
         self._rtsp_enabled: bool = opts.get(CONF_RTSP_ENABLED, True)
         if self._rtsp_enabled:
@@ -84,7 +104,7 @@ class SofiaCamera(SofiaEntity, Camera):
             password=quote(entry.data.get(CONF_PASSWORD, ""), safe=""),
             channel=(self.channel or 0) + 1,
             channel0=self.channel or 0,
-            stream=1 if opts.get(CONF_RTSP_STREAM) == STREAM_EXTRA else 0,
+            stream=1 if self._sub_stream else 0,
         )
 
     async def stream_source(self) -> str | None:

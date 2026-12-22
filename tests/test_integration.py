@@ -43,6 +43,12 @@ async def test_flow_and_setup(hass: HomeAssistant, dvr):
     assert all(d.via_device_id == main.id for d in devs if d.id != main.id)
     assert len([e for e in states if e.startswith("camera.")]) == 4
 
+    res = hass.states.get("sensor.brama_resolution_main_stream")
+    print("RES", res.state, res.attributes)
+    assert res.state == "1080P" and res.attributes["fps"] == 25 and res.attributes["bitrate_kbps"] == 2048
+    assert hass.states.get("sensor.brama_resolution_sub_stream").state == "D1"
+    assert not any(m == 1040 for m, b in dvr.received)  # never writes config
+
     # motion via push
     await dvr.push_alarm(2, "VideoMotion", "Start")
     await asyncio.sleep(0.1); await hass.async_block_till_done()
@@ -102,11 +108,11 @@ async def test_fallback_mode(hass: HomeAssistant, socket_enabled):
     assert m.call_args[0][1].startswith("rtsp://127.0.0.1:554/user=admin&password=&channel=1&stream=0.sdp")
     # options flow
     r = await hass.config_entries.options.async_init(entry.entry_id)
-    r = await hass.config_entries.options.async_configure(r["flow_id"], {"rtsp_enabled": True, "rtsp_port": 8554, "rtsp_stream": "extra", "rtsp_url_template": "rtsp://{host}:{port}/ch{channel0}/{stream}"})
+    r = await hass.config_entries.options.async_configure(r["flow_id"], {"rtsp_enabled": True, "rtsp_port": 8554, "camera_main_stream": True, "camera_sub_stream": False, "rtsp_url_template": "rtsp://{host}:{port}/ch{channel0}/{stream}"})
     await hass.async_block_till_done()
     from homeassistant.components.camera import async_get_stream_source
     print("stream:", await async_get_stream_source(hass, "camera.kamera"))
-    assert await async_get_stream_source(hass, "camera.kamera") == "rtsp://127.0.0.1:8554/ch0/1"
+    assert await async_get_stream_source(hass, "camera.kamera") == "rtsp://127.0.0.1:8554/ch0/0"
     assert await hass.config_entries.async_unload(entry.entry_id)
     await d.stop()
 
@@ -150,5 +156,39 @@ async def test_sensor_options(hass: HomeAssistant, socket_enabled):
     c = entry.runtime_data
     assert c.motion_polling and c.update_interval.total_seconds() == 10
     assert hass.states.get("binary_sensor.ogrod_motion").state == "on"  # mask 0x2
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await d.stop()
+
+
+async def test_camera_streams(hass: HomeAssistant, socket_enabled):
+    d = FakeDVR(channels=2)
+    await d.start()
+    entry = MockConfigEntry(domain=DOMAIN, unique_id="abc123def", title="DVR",
+        data={"host": "127.0.0.1", "port": d.port, "username": "admin", "password": "", "hash_type": "md5"})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    cams = lambda: sorted(e.entity_id for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id) if e.domain == "camera")
+    assert cams() == ["camera.brama", "camera.ogrod"]
+    from homeassistant.components.camera import async_get_stream_source
+
+    async def set_opts(**kw):
+        r = await hass.config_entries.options.async_init(entry.entry_id)
+        r = await hass.config_entries.options.async_configure(r["flow_id"], kw)
+        await hass.async_block_till_done()
+        return r
+
+    r = await set_opts(camera_main_stream=False, camera_sub_stream=False)
+    assert r["errors"] == {"base": "no_camera_stream"}
+
+    await set_opts(camera_main_stream=True, camera_sub_stream=True)
+    print("both:", cams())
+    assert cams() == ["camera.brama", "camera.brama_sub", "camera.ogrod", "camera.ogrod_sub"]
+    assert (await async_get_stream_source(hass, "camera.brama")).endswith("channel=1&stream=0.sdp?real_stream")
+    assert (await async_get_stream_source(hass, "camera.ogrod_sub")).endswith("channel=2&stream=1.sdp?real_stream")
+
+    await set_opts(camera_main_stream=False, camera_sub_stream=True)
+    print("sub only:", cams())
+    assert cams() == ["camera.brama_sub", "camera.ogrod_sub"]
     assert await hass.config_entries.async_unload(entry.entry_id)
     await d.stop()

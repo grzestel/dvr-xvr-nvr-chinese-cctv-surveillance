@@ -23,6 +23,7 @@ Native Home Assistant integration for XiongMai **"Sofia"** DVRs, NVRs and IP cam
 | `binary_sensor` Recording | Optional |
 | `sensor` Disk capacity / free / used | Diagnostic, created only if a disk is reported |
 | `sensor` Last boot | Diagnostic |
+| `sensor` Resolution – main / sub stream (per channel) | Diagnostic, **read-only**: resolution as state; FPS, bitrate, codec, bitrate control, quality, GOP as attributes |
 | `button` Restart / Sync time | |
 
 - Each channel of a multi-channel recorder is its own device, named after the channel title set on the DVR.
@@ -110,7 +111,10 @@ Settings → Devices & services → Add integration → **DVR/XVR/NVR Chinese CC
 | Human detection sensors | off | Requires alarm push |
 | Video loss sensors | off | |
 | Recording sensors | off | |
-| RTSP stream, port, main/extra stream | on, 554, main | |
+| Stream resolution sensors (read-only) | on | Refreshed every 10 minutes; the integration never changes encoding settings |
+| RTSP stream, port | on, 554 | |
+| Camera – main stream | on | One camera per channel, high quality (`camera.<channel>`) |
+| Camera – sub stream | off | Extra low-quality camera per channel (`camera.<channel>_sub`). Select both to get two cameras per channel |
 | RTSP URL template | XMEye default | Placeholders: `{host} {port} {username} {password} {channel}` (1-based) `{channel0}` (0-based) `{stream}` (0 main, 1 extra) |
 
 Disabled sensor types are removed from Home Assistant and come back with the same entity IDs when re-enabled.

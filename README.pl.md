@@ -19,6 +19,7 @@ Natywna integracja dla rejestratorów i kamer XiongMai („Sofia”, aplikacja X
 | `binary_sensor.*_nagrywanie` | Czy kanał nagrywa (włączasz w opcjach) |
 | `sensor.*_dysk_*` | Pojemność, wolne miejsce, zajętość dysku |
 | `sensor.*_ostatnie_uruchomienie` | Czas ostatniego restartu |
+| `sensor.*_rozdzielczosc_*` (na kanał) | Rozdzielczość strumienia głównego i sub, **tylko odczyt**; w atrybutach klatki/s, bitrate, kodek, tryb bitrate, jakość, GOP |
 | `button.*_uruchom_ponownie` | Restart rejestratora |
 | `button.*_synchronizuj_czas` | Ustawia zegar urządzenia na czas Home Assistanta |
 
@@ -106,10 +107,13 @@ Czujniki – każdy rodzaj można włączyć lub wyłączyć dla wszystkich kana
 | Czujniki wykrycia osoby | wył. | Działa tylko z alarmami push |
 | Czujniki utraty obrazu | wył. | Odświeżane co minutę lub z odpytywaniem |
 | Czujniki nagrywania | wył. | j.w. |
+| Czujniki rozdzielczości strumieni | wł. | Odświeżane co 10 minut; integracja nie zmienia ustawień kodowania |
 
 Strumień wideo:
 
-- Włączenie/wyłączenie strumienia RTSP, port RTSP (554), strumień główny lub dodatkowy.
+- Włączenie/wyłączenie strumienia RTSP i port RTSP (554).
+- **Kamera – strumień główny** (domyślnie wł.): kamera wysokiej jakości dla każdego kanału (`camera.<kanał>`).
+- **Kamera – strumień dodatkowy / sub** (domyślnie wył.): dodatkowa kamera niskiej jakości (`camera.<kanał>_sub`). Zaznacz oba, żeby każdy kanał miał dwie kamery.
 - Szablon adresu RTSP. Domyślny (standard XMEye):
   `rtsp://{host}:{port}/user={username}&password={password}&channel={channel}&stream={stream}.sdp?real_stream`
   Zmienne: `{channel}` od 1, `{channel0}` od 0, `{stream}` 0 = główny, 1 = dodatkowy.

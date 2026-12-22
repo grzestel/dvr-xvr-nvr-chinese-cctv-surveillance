@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+- Read-only sensors *Resolution – main stream* / *Resolution – sub stream* per channel (FPS, bitrate, codec, bitrate control, quality and GOP as attributes). Option to turn them off. The integration never writes encoding settings.
+
+## 1.2.0
+- Options *Camera – main stream* and *Camera – sub stream*: choose one or both; with both, every channel gets a second camera `camera.<channel>_sub`. Replaces the single main/extra stream selector (old setting is migrated).
+
 ## 1.1.2
 - Fix cameras not being created on Home Assistant 2026.12+ (`via_device` is no longer accepted); channel devices are now linked to the recorder with `via_device_id`.
 - Remove use of `device_registry.async_get_device` (deprecated in 2026.12).

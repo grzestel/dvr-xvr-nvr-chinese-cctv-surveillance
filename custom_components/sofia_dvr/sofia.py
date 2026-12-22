@@ -419,6 +419,43 @@ class SofiaClient:
         data = await self.command(TIMEQUERY_REQ, "OPTimeQuery")
         return data.get("OPTimeQuery")
 
+    async def get_encode_config(self) -> list[dict[str, dict[str, Any]]]:
+        """Read-only: video encoding per channel -> [{"main": {...}, "sub": {...}}, ...].
+
+        Tries "Simplify.Encode" first, then "Encode". Each stream dict holds the
+        device's Video settings (Resolution, FPS, BitRate, Compression, ...) plus
+        VideoEnable. Nothing is ever written to the device.
+        """
+        for name in ("Simplify.Encode", "Encode"):
+            try:
+                data = await self.get_config(name)
+            except SofiaConnectionError:
+                raise
+            except SofiaError:
+                continue
+            if isinstance(data, dict):
+                data = [data]
+            if not isinstance(data, list) or not data:
+                continue
+            channels: list[dict[str, dict[str, Any]]] = []
+            for item in data:
+                entry: dict[str, dict[str, Any]] = {}
+                if isinstance(item, dict):
+                    for key, label in (("MainFormat", "main"), ("ExtraFormat", "sub")):
+                        fmt = item.get(key)
+                        if isinstance(fmt, list):  # "Encode" has a list of main formats
+                            fmt = fmt[0] if fmt else None
+                        if isinstance(fmt, dict) and isinstance(fmt.get("Video"), dict):
+                            entry[label] = {
+                                **fmt["Video"],
+                                "VideoEnable": fmt.get("VideoEnable"),
+                                "AudioEnable": fmt.get("AudioEnable"),
+                            }
+                channels.append(entry)
+            if any(channels):
+                return channels
+        return []
+
     async def get_config(self, name: str) -> Any:
         data = await self.command(CONFIG_GET, name)
         return data.get(name)

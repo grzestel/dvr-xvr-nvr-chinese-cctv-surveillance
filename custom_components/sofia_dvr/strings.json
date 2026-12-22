@@ -66,18 +66,25 @@
           "human_enabled": "Human detection sensors",
           "video_loss_enabled": "Video loss sensors",
           "recording_enabled": "Recording sensors",
+          "encoding_sensors": "Stream resolution sensors (read-only)",
           "rtsp_enabled": "Enable RTSP video stream",
           "rtsp_port": "RTSP port",
-          "rtsp_stream": "Stream",
+          "camera_main_stream": "Camera – main stream (high quality)",
+          "camera_sub_stream": "Camera – sub stream (low quality)",
           "rtsp_url_template": "RTSP URL template"
         },
         "data_description": {
           "alarm_push": "Turn off if the recorder sends bad alarms; motion will be polled instead.",
           "motion_poll_interval": "How often to poll motion when push is unavailable or off. 0 = no polling.",
           "human_enabled": "Works only with alarm push.",
-          "rtsp_url_template": "Placeholders (write them in curly braces): host, port, username, password, channel (1-based), channel0 (0-based), stream (0 main, 1 extra)."
+          "rtsp_url_template": "Placeholders (write them in curly braces): host, port, username, password, channel (1-based), channel0 (0-based), stream (0 main, 1 extra).",
+          "camera_sub_stream": "Select both to get two cameras per channel: main and “Sub”.",
+          "encoding_sensors": "Shows resolution, FPS, bitrate and codec of each stream. The integration never changes these settings on the recorder."
         }
       }
+    },
+    "error": {
+      "no_camera_stream": "Select at least one camera stream."
     }
   },
   "selector": {
@@ -85,12 +92,6 @@
       "options": {
         "md5": "MD5 (Sofia)",
         "plain": "Plain text"
-      }
-    },
-    "rtsp_stream": {
-      "options": {
-        "main": "Main (high quality)",
-        "extra": "Extra (low quality)"
       }
     }
   },
@@ -121,11 +122,22 @@
       },
       "last_boot": {
         "name": "Last boot"
+      },
+      "resolution_main": {
+        "name": "Resolution – main stream"
+      },
+      "resolution_sub": {
+        "name": "Resolution – sub stream"
       }
     },
     "button": {
       "sync_time": {
         "name": "Sync time"
+      }
+    },
+    "camera": {
+      "sub_stream": {
+        "name": "Sub"
       }
     }
   },

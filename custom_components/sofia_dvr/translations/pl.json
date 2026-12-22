@@ -66,18 +66,25 @@
           "human_enabled": "Czujniki wykrycia osoby",
           "video_loss_enabled": "Czujniki utraty obrazu",
           "recording_enabled": "Czujniki nagrywania",
+          "encoding_sensors": "Czujniki rozdzielczości strumieni (tylko odczyt)",
           "rtsp_enabled": "Włącz strumień wideo RTSP",
           "rtsp_port": "Port RTSP",
-          "rtsp_stream": "Strumień",
+          "camera_main_stream": "Kamera – strumień główny (wysoka jakość)",
+          "camera_sub_stream": "Kamera – strumień dodatkowy / sub (niska jakość)",
           "rtsp_url_template": "Szablon adresu RTSP"
         },
         "data_description": {
           "alarm_push": "Wyłącz, jeśli rejestrator wysyła błędne alarmy; wtedy ruch jest odpytywany.",
           "motion_poll_interval": "Co ile sekund pytać o ruch, gdy push nie działa lub jest wyłączony. 0 = nie odpytuj.",
           "human_enabled": "Działa tylko z alarmami push.",
-          "rtsp_url_template": "Zmienne (wpisuj je w nawiasach klamrowych): host, port, username, password, channel (od 1), channel0 (od 0), stream (0 główny, 1 dodatkowy)."
+          "rtsp_url_template": "Zmienne (wpisuj je w nawiasach klamrowych): host, port, username, password, channel (od 1), channel0 (od 0), stream (0 główny, 1 dodatkowy).",
+          "camera_sub_stream": "Zaznacz oba, żeby każdy kanał miał dwie kamery: główną i „Sub”.",
+          "encoding_sensors": "Pokazuje rozdzielczość, klatki/s, bitrate i kodek każdego strumienia. Integracja niczego nie zmienia w rejestratorze."
         }
       }
+    },
+    "error": {
+      "no_camera_stream": "Wybierz co najmniej jeden strumień kamery."
     }
   },
   "selector": {
@@ -85,12 +92,6 @@
       "options": {
         "md5": "MD5 (Sofia)",
         "plain": "Jawny tekst"
-      }
-    },
-    "rtsp_stream": {
-      "options": {
-        "main": "Główny (wysoka jakość)",
-        "extra": "Dodatkowy (niska jakość)"
       }
     }
   },
@@ -121,11 +122,22 @@
       },
       "last_boot": {
         "name": "Ostatnie uruchomienie"
+      },
+      "resolution_main": {
+        "name": "Rozdzielczość – strumień główny"
+      },
+      "resolution_sub": {
+        "name": "Rozdzielczość – sub"
       }
     },
     "button": {
       "sync_time": {
         "name": "Synchronizuj czas"
+      }
+    },
+    "camera": {
+      "sub_stream": {
+        "name": "Sub"
       }
     }
   },

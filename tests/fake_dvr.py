@@ -46,6 +46,9 @@ class FakeDVR:
                     w.write(self.pkt(1021, {"Ret": 100, "Name": "StorageInfo", "StorageInfo": [{"PlysicalNo": 0, "PartNumber": 1, "Partition": [{"TotalSpace": "0x000E8E00", "RemainSpace": "0x00038E00", "Status": 0}]}]}))
                 elif msgid == 1020 and name == "WorkState":
                     w.write(self.pkt(1021, {"Ret": 100, "Name": "WorkState", "WorkState": {"AlarmState": {"VideoMotion": "0x00000002", "VideoLoss": "0x00000008", "AlarmIn": 0}, "ChannelState": [{"Record": True, "Bitrate": 512}] * self.channels}}))
+                elif msgid == 1042 and name == "Simplify.Encode":
+                    fmt = lambda res, fps, br: {"AudioEnable": False, "VideoEnable": True, "Video": {"BitRate": br, "BitRateControl": "VBR", "Compression": "H.265", "FPS": fps, "GOP": 2, "Quality": 4, "Resolution": res}}
+                    w.write(self.pkt(1043, {"Ret": 100, "Name": "Simplify.Encode", "Simplify.Encode": [{"MainFormat": fmt("1080P", 25, 2048), "ExtraFormat": fmt("D1", 10, 512)}] * self.channels}))
                 elif msgid == 1048:
                     w.write(self.pkt(1049, {"Ret": 100, "Name": "ChannelTitle", "ChannelTitle": ["Brama", "Ogród", "", "Garaż"][: self.channels]}))
                 elif msgid == 1500:

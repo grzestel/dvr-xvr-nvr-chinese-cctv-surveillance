@@ -11,7 +11,9 @@ MOTION_SAFETY_TIMEOUT = 300  # s, clear motion if device never sends "Stop"
 CONF_HASH_TYPE = "hash_type"
 CONF_RTSP_ENABLED = "rtsp_enabled"
 CONF_RTSP_PORT = "rtsp_port"
-CONF_RTSP_STREAM = "rtsp_stream"
+CONF_RTSP_STREAM = "rtsp_stream"  # legacy (<=1.1.2): "main" / "extra"
+CONF_CAMERA_MAIN = "camera_main_stream"
+CONF_CAMERA_SUB = "camera_sub_stream"
 CONF_RTSP_URL_TEMPLATE = "rtsp_url_template"
 
 HASH_MD5 = "md5"
@@ -40,6 +42,8 @@ CONF_POLL_INTERVAL = "motion_poll_interval"
 CONF_HUMAN_ENABLED = "human_enabled"
 CONF_VIDEO_LOSS_ENABLED = "video_loss_enabled"
 CONF_RECORDING_ENABLED = "recording_enabled"
+CONF_ENCODING_ENABLED = "encoding_sensors"
+ENCODING_REFRESH = 600  # s, encoding settings rarely change
 
 DEFAULT_POLL_INTERVAL = 5  # s, motion polling when alarm push is unavailable/disabled; 0 = off
 
@@ -50,3 +54,13 @@ SENSOR_OPTIONS = {
     "video_loss": (CONF_VIDEO_LOSS_ENABLED, False),
     "recording": (CONF_RECORDING_ENABLED, False),
 }
+
+
+def camera_streams(options) -> tuple[bool, bool]:
+    """Which camera entities to create: (main stream, sub stream)."""
+    legacy_sub = options.get(CONF_RTSP_STREAM) == STREAM_EXTRA
+    main = options.get(CONF_CAMERA_MAIN, not legacy_sub)
+    sub = options.get(CONF_CAMERA_SUB, legacy_sub)
+    if not main and not sub:
+        main = True
+    return main, sub

@@ -18,6 +18,8 @@ from homeassistant.util import dt as dt_util
 
 from .const import (
     CONF_ALARM_PUSH,
+    CONF_ENCODING_ENABLED,
+    ENCODING_REFRESH,
     CONF_HASH_TYPE,
     CONF_MOTION_ENABLED,
     CONF_POLL_INTERVAL,
@@ -45,6 +47,7 @@ class SofiaData:
     storage: list[dict[str, Any]] = field(default_factory=list)
     work_state: dict[str, Any] = field(default_factory=dict)
     channel_titles: list[str] = field(default_factory=list)
+    encode: list[dict[str, dict[str, Any]]] = field(default_factory=list)
 
 
 def _bit(mask: Any, channel: int) -> bool | None:
@@ -85,6 +88,7 @@ class SofiaCoordinator(DataUpdateCoordinator[SofiaData]):
         self._clear_timers: dict[tuple[str, int], CALLBACK_TYPE] = {}
         self._last_boot: datetime | None = None
         self._last_full = 0.0
+        self._last_encode = 0.0
         self.motion_enabled = True
         self.motion_polling = False
         self._session_info: tuple[dict[str, Any], list[str]] = ({}, [])
@@ -141,6 +145,12 @@ class SofiaCoordinator(DataUpdateCoordinator[SofiaData]):
                 system_info = self.data.system_info
                 storage = self.data.storage
             work_state = await self._optional(self.client.get_work_state(), {})
+            encode = self.data.encode if self.data else []
+            if self.config_entry.options.get(CONF_ENCODING_ENABLED, True) and (
+                fresh or time.monotonic() - self._last_encode >= ENCODING_REFRESH
+            ):
+                self._last_encode = time.monotonic()
+                encode = await self._optional(self.client.get_encode_config(), encode)
         except SofiaAuthError as err:
             await self.client.close()
             raise ConfigEntryAuthFailed(str(err)) from err
@@ -156,6 +166,7 @@ class SofiaCoordinator(DataUpdateCoordinator[SofiaData]):
             storage=storage,
             work_state=work_state,
             channel_titles=titles,
+            encode=encode,
         )
 
     async def _optional(self, coro: Any, default: Any) -> Any:
@@ -260,6 +271,13 @@ class SofiaCoordinator(DataUpdateCoordinator[SofiaData]):
             if rec is None:
                 return None
             return bool(parse_int(rec)) if not isinstance(rec, bool) else rec
+        return None
+
+    def encode_info(self, channel: int, stream: str) -> dict[str, Any] | None:
+        """Read-only encoding settings of a channel's "main" or "sub" stream."""
+        enc = self.data.encode if self.data else []
+        if channel < len(enc):
+            return enc[channel].get(stream)
         return None
 
     def storage_totals(self) -> tuple[float, float] | None:
