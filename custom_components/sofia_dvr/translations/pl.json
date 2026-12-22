@@ -133,11 +133,51 @@
     "button": {
       "sync_time": {
         "name": "Synchronizuj czas"
+      },
+      "ptz_up": {
+        "name": "PTZ w górę"
+      },
+      "ptz_down": {
+        "name": "PTZ w dół"
+      },
+      "ptz_left": {
+        "name": "PTZ w lewo"
+      },
+      "ptz_right": {
+        "name": "PTZ w prawo"
+      },
+      "ptz_zoom_in": {
+        "name": "Przybliż"
+      },
+      "ptz_zoom_out": {
+        "name": "Oddal"
+      },
+      "ptz_focus_near": {
+        "name": "Ostrość bliżej"
+      },
+      "ptz_focus_far": {
+        "name": "Ostrość dalej"
+      },
+      "ptz_preset": {
+        "name": "Preset {preset}"
       }
     },
     "camera": {
       "sub_stream": {
         "name": "Sub"
+      }
+    },
+    "switch": {
+      "ptz": {
+        "name": "PTZ"
+      }
+    },
+    "number": {
+      "ptz_speed": {
+        "name": "Prędkość PTZ"
+      },
+      "ptz_duration": {
+        "name": "Czas ruchu PTZ"
       }
     }
   },

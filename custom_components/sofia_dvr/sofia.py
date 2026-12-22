@@ -456,6 +456,15 @@ class SofiaClient:
                 return channels
         return []
 
+    async def read_raw(self, msgid: int, name: str) -> dict[str, Any]:
+        """Read-only probe for diagnostics: returns the reply, or {"error": ...}."""
+        try:
+            return await self.request(msgid, {"Name": name})
+        except SofiaConnectionError:
+            raise
+        except (SofiaError, ValueError) as err:
+            return {"error": str(err)}
+
     async def get_config(self, name: str) -> Any:
         data = await self.command(CONFIG_GET, name)
         return data.get(name)

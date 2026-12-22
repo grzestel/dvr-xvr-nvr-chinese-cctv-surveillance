@@ -43,6 +43,7 @@ CONF_HUMAN_ENABLED = "human_enabled"
 CONF_VIDEO_LOSS_ENABLED = "video_loss_enabled"
 CONF_RECORDING_ENABLED = "recording_enabled"
 CONF_ENCODING_ENABLED = "encoding_sensors"
+CONF_PTZ_CHANNELS = "ptz_channels"  # list of 0-based channels with PTZ controls
 ENCODING_REFRESH = 600  # s, encoding settings rarely change
 
 DEFAULT_POLL_INTERVAL = 5  # s, motion polling when alarm push is unavailable/disabled; 0 = off
@@ -64,3 +65,8 @@ def camera_streams(options) -> tuple[bool, bool]:
     if not main and not sub:
         main = True
     return main, sub
+
+
+def ptz_channels(options) -> set[int]:
+    """Channels for which PTZ control entities are enabled."""
+    return {int(c) for c in options.get(CONF_PTZ_CHANNELS, [])}

@@ -133,11 +133,51 @@
     "button": {
       "sync_time": {
         "name": "Sync time"
+      },
+      "ptz_up": {
+        "name": "PTZ up"
+      },
+      "ptz_down": {
+        "name": "PTZ down"
+      },
+      "ptz_left": {
+        "name": "PTZ left"
+      },
+      "ptz_right": {
+        "name": "PTZ right"
+      },
+      "ptz_zoom_in": {
+        "name": "Zoom in"
+      },
+      "ptz_zoom_out": {
+        "name": "Zoom out"
+      },
+      "ptz_focus_near": {
+        "name": "Focus near"
+      },
+      "ptz_focus_far": {
+        "name": "Focus far"
+      },
+      "ptz_preset": {
+        "name": "Go to preset {preset}"
       }
     },
     "camera": {
       "sub_stream": {
         "name": "Sub"
+      }
+    },
+    "switch": {
+      "ptz": {
+        "name": "PTZ"
+      }
+    },
+    "number": {
+      "ptz_speed": {
+        "name": "PTZ speed"
+      },
+      "ptz_duration": {
+        "name": "PTZ move time"
       }
     }
   },

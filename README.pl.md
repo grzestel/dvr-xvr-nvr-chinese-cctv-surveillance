@@ -20,6 +20,9 @@ Natywna integracja dla rejestratorów i kamer XiongMai („Sofia”, aplikacja X
 | `sensor.*_dysk_*` | Pojemność, wolne miejsce, zajętość dysku |
 | `sensor.*_ostatnie_uruchomienie` | Czas ostatniego restartu |
 | `sensor.*_rozdzielczosc_*` (na kanał) | Rozdzielczość strumienia głównego i sub, **tylko odczyt**; w atrybutach klatki/s, bitrate, kodek, tryb bitrate, jakość, GOP |
+| `switch.*_ptz` (na kanał) | Włącza sterowanie PTZ dla kanału (domyślnie wył.) |
+| `button.*_ptz_*`, `button.*_preset_*` | Przyciski PTZ: góra, dół, lewo, prawo, przybliż, oddal, ostrość, presety 1–4 – tylko dla kanałów z włączonym PTZ |
+| `number.*_predkosc_ptz`, `number.*_czas_ruchu_ptz` | Prędkość (1–8) i czas jednego ruchu (s) dla przycisków PTZ |
 | `button.*_uruchom_ponownie` | Restart rejestratora |
 | `button.*_synchronizuj_czas` | Ustawia zegar urządzenia na czas Home Assistanta |
 
@@ -28,6 +31,58 @@ Każdy kanał rejestratora wielokanałowego to osobne urządzenie w HA (nazwa = 
 Dodatkowo:
 - **zdarzenie `sofia_dvr_alarm`** dla każdego alarmu z urządzenia (`channel`, `event`, `status`, `start_time`, `raw`) – przydatne w automatyzacjach na inne typy alarmów (np. `VideoBlind`, `LocalAlarm`);
 - **usługa `sofia_dvr.ptz`** – obrót/zoom/ostrość i presety dla kamer PTZ.
+
+## Wszystkie możliwości – co i gdzie ustawisz
+
+### Nazwy kanałów
+- **Automatycznie z rejestratora:** każdy kanał dostaje tytuł ustawiony w DVR/NVR (np. `D07`, `Brama`). Kanał bez tytułu nazywa się **Kanał N**.
+- **Zmiana nazwy w rejestratorze:** zmień tytuł kanału w menu rejestratora, przez jego stronę WWW albo w CMS/XMEye. Integracja odczyta nową nazwę przy kolejnym połączeniu (np. po restarcie HA albo przeładowaniu integracji).
+- **Zmiana nazwy tylko w Home Assistant:** Ustawienia → Urządzenia i usługi → urządzenie kanału → ikona ołówka. Nazwa w rejestratorze się nie zmienia, a przy zmianie nazwy urządzenia HA zaproponuje też zmianę identyfikatorów encji.
+- Integracja **nie zapisuje** nazw do rejestratora (tylko odczyt).
+
+### Obraz i strumienie (Konfiguruj)
+- **Kamera – strumień główny** (domyślnie wł.): kamera wysokiej jakości dla każdego kanału, `camera.<kanał>`.
+- **Kamera – strumień dodatkowy / sub** (domyślnie wył.): kamera niskiej jakości, `camera.<kanał>_sub`. Zaznacz oba, żeby mieć dwie kamery na kanał (np. sub na dashboard, główny do powiadomień ze zdjęciem lub do Frigate). Musi być zaznaczony co najmniej jeden.
+- **Włącz strumień wideo RTSP:** obraz na żywo. Po wyłączeniu zostają same zdjęcia (snapshoty).
+- **Port RTSP:** domyślnie 554.
+- **Szablon adresu RTSP:** wspólny dla wszystkich kanałów. Integracja sama podstawia adres rejestratora, port, login, hasło, numer kanału i strumień (zmienne w klamrach: host, port, username, password, channel – od 1, channel0 – od 0, stream – 0 główny, 1 sub). Zmieniaj go tylko, gdy Twój rejestrator używa innego formatu adresu.
+- **Zdjęcie z kamery (snapshot):** pobierane prosto z rejestratora (OPSNAP). Jeśli firmware tego nie umie, integracja bierze klatkę ze strumienia RTSP.
+
+### Parametry strumieni (tylko odczyt)
+- Opcja **Czujniki rozdzielczości strumieni** (domyślnie wł.) tworzy na każdym kanale czujniki **Rozdzielczość – strumień główny** i **Rozdzielczość – sub** (sekcja Diagnostyka).
+- W atrybutach: klatki na sekundę (`fps`), bitrate (`bitrate_kbps`), kodek (`codec`, H.264/H.265), tryb bitrate (`bitrate_control`, CBR/VBR), jakość, GOP, czy wideo i dźwięk są włączone.
+- Odświeżane co 10 minut. Integracja **nigdy nie zmienia** tych ustawień. Rozdzielczość zmieniasz w rejestratorze albo w kamerze IP.
+- Niektóre NVR nie podają tych danych dla kanałów IP. Wtedy czujniki się nie pojawiają.
+
+### Ruch i alarmy (Konfiguruj)
+- **Czujniki ruchu** (domyślnie wł.): `binary_sensor.<kanał>_ruch`.
+- **Alarmy push z rejestratora** (domyślnie wł.): rejestrator sam zgłasza ruch, natychmiast. Wyłącz, jeśli wysyła błędne alarmy.
+- **Odpytywanie ruchu bez push:** co ile sekund pytać o ruch, gdy push nie działa lub jest wyłączony (domyślnie 5 s, 0 = nie odpytuj).
+- **Czujniki wykrycia osoby, utraty obrazu, nagrywania:** domyślnie wyłączone, włączasz każdy rodzaj osobno. Wykrycie osoby działa tylko z alarmami push.
+- **Zdarzenie `sofia_dvr_alarm`:** każdy alarm z rejestratora (kanał, typ zdarzenia, Start/Stop, czas), do automatyzacji na inne typy alarmów.
+- Ruch gaśnie sam po 5 minutach, jeśli rejestrator nie wyśle „Stop”.
+
+### PTZ
+- **Przełącznik PTZ** na każdym kanale (sekcja Konfiguracja kanału, domyślnie wył.).
+- Po włączeniu na tym kanale pojawiają się przyciski: **góra, dół, lewo, prawo, przybliż, oddal, preset 1–4**, a także **ostrość bliżej/dalej** (domyślnie wyłączone w rejestrze encji).
+- Ustawienia **Prędkość PTZ** (1–8) i **Czas ruchu PTZ** (sekundy jednego ruchu), zapamiętywane po restarcie.
+- Usługa **`sofia_dvr.ptz`** do automatyzacji: wszystkie kierunki i skosy, zoom, ostrość, przysłona, przejście do presetu, zapis i usunięcie presetu.
+
+### Rejestrator
+- Czujniki **Dysk – pojemność / wolne miejsce / zajętość** (gdy jest dysk) i **Ostatnie uruchomienie**.
+- Przyciski **Uruchom ponownie** i **Synchronizuj czas** (ustawia zegar rejestratora na czas HA).
+- Każdy kanał to osobne urządzenie „połączone przez” rejestrator.
+
+### Połączenie i diagnostyka
+- **Zmień połączenie** (Reconfigure): nowy adres, port, użytkownik lub hasło bez usuwania integracji.
+- **Ponowne logowanie:** gdy rejestrator odrzuci hasło, HA sam poprosi o nowe.
+- Automatyczne ponowne łączenie po zerwaniu połączenia.
+- **Pobierz diagnostykę:** odczyt ustawień kodowania i kanałów IP z rejestratora, z ukrytymi hasłami, adresami IP i numerami seryjnymi. Dołącz ją do zgłoszenia, gdy coś nie działa.
+
+### Czego integracja celowo nie robi
+- Nie zmienia rozdzielczości, bitrate, nazw kanałów ani żadnej innej konfiguracji rejestratora (zapis konfiguracji potrafi uszkodzić ustawienia).
+- Nie formatuje dysku, nie importuje konfiguracji, nie aktualizuje firmware, nie włącza telnetu.
+- Nie odtwarza nagrań z dysku rejestratora.
 
 ## Cheap Chinese DVRs, NVRs and IP cameras on HiSilicon chips (XiongMai Sofia)
 
@@ -95,6 +150,20 @@ HACS → ⋮ → **Niestandardowe repozytoria** → `https://github.com/grzestel
 3. **Ustawienia → Urządzenia i usługi → Dodaj integrację → „DVR/XVR/NVR Chinese CCTV Surveillance”**.
 4. Podaj IP, port (34567), użytkownika i hasło (puste, jeśli rejestrator go nie ma).
 
+## Aktualizacja
+
+1. Otwórz **Ustawienia → Marketplace** i wejdź w **DVR/XVR/NVR Chinese CCTV Surveillance**.
+2. W menu ⋮ wybierz **Aktualizuj informacje** (Update information), żeby od razu sprawdzić GitHuba (inaczej Marketplace sprawdza sam, co jakiś czas).
+3. Zainstaluj aktualizację i **zrestartuj Home Assistant** — aktualizacja zawsze wymaga restartu.
+
+Zainstalowaną wersję widać w Marketplace (numer wydania albo skrót commita, np. `0efe57a`, gdy repozytorium nie ma wydań). Jeśli nowa funkcja się nie pojawia, sprawdź tam najpierw, czy aktualizacja na pewno się zainstalowała.
+
+## Nazwy kanałów i encje
+
+- Nazwy kanałów pochodzą z rejestratora. Kanał, który ma w DVR/NVR ustawiony tytuł (np. `D07`, `Brama`), dostaje tę nazwę; kanał bez tytułu nazywa się **Kanał N**. Zmień nazwy w rejestratorze, a integracja przejmie je przy kolejnym połączeniu — albo zmień nazwę urządzenia w Home Assistant ikoną ołówka.
+- W rejestratorze wielokanałowym każdy kanał jest osobnym urządzeniem „połączonym przez” rejestrator. Przy domyślnych opcjach każdy kanał ma: **Ruch**, **kamerę – strumień główny** i przełącznik **PTZ**; do tego **kamerę sub**, jeśli jest włączona. Włączenie PTZ na kanale dodaje 12 przycisków i 2 ustawienia tylko na tym kanale.
+- Samo urządzenie rejestratora ma czujniki dysku i ostatniego uruchomienia oraz przyciski Uruchom ponownie i Synchronizuj czas.
+
 ## Opcje (Konfiguruj)
 
 Czujniki – każdy rodzaj można włączyć lub wyłączyć dla wszystkich kanałów naraz. Wyłączone encje są usuwane z HA, a po ponownym włączeniu wracają z tymi samymi nazwami.
@@ -141,7 +210,28 @@ actions:
         image: /api/camera_proxy/camera.brama
 ```
 
-PTZ – obrót w lewo przez 1 s:
+Karta PTZ na dashboard (po włączeniu przełącznika **PTZ** na kanale 5; nazwy encji zależą od nazwy kanału):
+```yaml
+type: vertical-stack
+cards:
+  - type: picture-entity
+    entity: camera.kanal_5
+  - type: grid
+    columns: 3
+    square: false
+    cards:
+      - {type: button, entity: button.kanal_5_przybliz, show_state: false}
+      - {type: button, entity: button.kanal_5_ptz_w_gore, show_state: false}
+      - {type: button, entity: button.kanal_5_oddal, show_state: false}
+      - {type: button, entity: button.kanal_5_ptz_w_lewo, show_state: false}
+      - {type: button, entity: button.kanal_5_preset_1, show_state: false}
+      - {type: button, entity: button.kanal_5_ptz_w_prawo, show_state: false}
+      - {type: button, entity: button.kanal_5_preset_2, show_state: false}
+      - {type: button, entity: button.kanal_5_ptz_w_dol, show_state: false}
+      - {type: button, entity: button.kanal_5_preset_3, show_state: false}
+```
+
+PTZ z automatyzacji – obrót w lewo przez 1 s:
 ```yaml
 action: sofia_dvr.ptz
 target:
@@ -162,6 +252,8 @@ data:
 ```
 
 ## Diagnostyka
+
+**Pobierz diagnostykę** (Ustawienia → Urządzenia i usługi → DVR/XVR/NVR Chinese CCTV Surveillance → ⋮) odczytuje z rejestratora ustawienia kodowania i kanałów IP (tylko odczyt; hasła, adresy IP i numery seryjne są ukryte). Dołącz ją do zgłoszenia, gdy coś nie działa z Twoim urządzeniem.
 
 ```yaml
 logger:

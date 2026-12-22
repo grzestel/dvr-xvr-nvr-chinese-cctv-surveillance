@@ -188,7 +188,7 @@ class SofiaOptionsFlow(OptionsFlow):
             if not user_input.get(CONF_CAMERA_MAIN) and not user_input.get(CONF_CAMERA_SUB):
                 errors["base"] = "no_camera_stream"
             else:
-                return self.async_create_entry(data=user_input)
+                return self.async_create_entry(data={**self.config_entry.options, **user_input})
         opts = {**self.config_entry.options, **(user_input or {})}
         main, sub = camera_streams(self.config_entry.options)
         if user_input:

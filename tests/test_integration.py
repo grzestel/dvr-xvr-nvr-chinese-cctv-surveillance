@@ -192,3 +192,67 @@ async def test_camera_streams(hass: HomeAssistant, socket_enabled):
     assert cams() == ["camera.brama_sub", "camera.ogrod_sub"]
     assert await hass.config_entries.async_unload(entry.entry_id)
     await d.stop()
+
+
+async def test_diagnostics(hass: HomeAssistant, socket_enabled):
+    from custom_components.sofia_dvr.diagnostics import async_get_config_entry_diagnostics
+    from custom_components.sofia_dvr.sofia import sofia_hash
+    d = FakeDVR(channels=2, password_hash=sofia_hash("secret"))
+    await d.start()
+    entry = MockConfigEntry(domain=DOMAIN, unique_id="abc123def", title="DVR",
+        data={"host": "127.0.0.1", "port": d.port, "username": "admin", "password": "secret", "hash_type": "md5"})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    diag = await async_get_config_entry_diagnostics(hass, entry)
+    txt = str(diag)
+    assert "secret" not in txt and "abc123def" not in txt and "127.0.0.1" not in txt
+    assert diag["device"]["config"]["Simplify.Encode"]["Ret"] == 100
+    assert diag["device"]["config"]["NetWork.RemoteDeviceV3"]["Ret"] == 103
+    assert not any(m in (1040, 1450, 1400) for m, b in d.received)  # read-only
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await d.stop()
+
+
+async def test_ptz_switch(hass: HomeAssistant, socket_enabled):
+    d = FakeDVR(channels=2)
+    await d.start()
+    entry = MockConfigEntry(domain=DOMAIN, unique_id="abc123def", title="DVR",
+        data={"host": "127.0.0.1", "port": d.port, "username": "admin", "password": "", "hash_type": "md5"})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    reg = er.async_get(hass)
+    ptz = lambda: sorted(e.entity_id for e in er.async_entries_for_config_entry(reg, entry.entry_id)
+                         if e.domain in ("button", "number") and "ptz" in e.unique_id)
+    assert hass.states.get("switch.brama_ptz").state == "off"
+    assert ptz() == []
+
+    await hass.services.async_call("switch", "turn_on", {"entity_id": "switch.ogrod_ptz"}, blocking=True)
+    await hass.async_block_till_done()
+    print("PTZ entities:", ptz())
+    assert hass.states.get("switch.ogrod_ptz").state == "on"
+    assert "button.ogrod_ptz_up" in ptz() and "number.ogrod_ptz_speed" in ptz() and "button.ogrod_go_to_preset_2" in ptz()
+    assert not any("brama" in e for e in ptz())
+
+    await hass.services.async_call("number", "set_value", {"entity_id": "number.ogrod_ptz_speed", "value": 7}, blocking=True)
+    await hass.services.async_call("number", "set_value", {"entity_id": "number.ogrod_ptz_move_time", "value": 0.2}, blocking=True)
+    d.received.clear()
+    await hass.services.async_call("button", "press", {"entity_id": "button.ogrod_ptz_up"}, blocking=True)
+    await hass.services.async_call("button", "press", {"entity_id": "button.ogrod_go_to_preset_2"}, blocking=True)
+    cmds = [(b["OPPTZControl"]["Command"], b["OPPTZControl"]["Parameter"]["Channel"], b["OPPTZControl"]["Parameter"]["Step"], b["OPPTZControl"]["Parameter"]["Preset"]) for m, b in d.received if m == 1400]
+    print("PTZ cmds:", cmds)
+    assert cmds == [("DirectionUp", 1, 7, 65535), ("DirectionUp", 1, 7, -1), ("GotoPreset", 1, 7, 2)]
+
+    # options flow must keep PTZ channels
+    r = await hass.config_entries.options.async_init(entry.entry_id)
+    await hass.config_entries.options.async_configure(r["flow_id"], {"motion_enabled": True})
+    await hass.async_block_till_done()
+    assert entry.options["ptz_channels"] == [1]
+    assert hass.states.get("number.ogrod_ptz_speed").state == "7.0"  # restored after reload
+
+    await hass.services.async_call("switch", "turn_off", {"entity_id": "switch.ogrod_ptz"}, blocking=True)
+    await hass.async_block_till_done()
+    assert ptz() == []
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await d.stop()

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0
+- PTZ: a *PTZ* switch on every channel. When on, the channel gets buttons (up, down, left, right, zoom in/out, focus near/far, presets 1–4) and *PTZ speed* / *PTZ move time* settings. Turning it off removes them.
+- Saving the options no longer drops settings made with entities (PTZ switches).
+
+## 1.3.1
+- Diagnostics (*Download diagnostics*): read-only dump of the recorder's encoding and IP-channel configuration, with passwords, IP addresses and serial numbers redacted. Helps add support for more devices.
+
 ## 1.3.0
 - Read-only sensors *Resolution – main stream* / *Resolution – sub stream* per channel (FPS, bitrate, codec, bitrate control, quality and GOP as attributes). Option to turn them off. The integration never writes encoding settings.
 

@@ -89,6 +89,7 @@ class SofiaCoordinator(DataUpdateCoordinator[SofiaData]):
         self._last_boot: datetime | None = None
         self._last_full = 0.0
         self._last_encode = 0.0
+        self.ptz_settings: dict[tuple[int, str], float] = {}
         self.motion_enabled = True
         self.motion_polling = False
         self._session_info: tuple[dict[str, Any], list[str]] = ({}, [])

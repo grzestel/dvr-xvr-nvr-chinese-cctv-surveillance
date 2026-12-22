@@ -25,12 +25,67 @@ Native Home Assistant integration for XiongMai **"Sofia"** DVRs, NVRs and IP cam
 | `sensor` Last boot | Diagnostic |
 | `sensor` Resolution – main / sub stream (per channel) | Diagnostic, **read-only**: resolution as state; FPS, bitrate, codec, bitrate control, quality, GOP as attributes |
 | `button` Restart / Sync time | |
+| `switch` PTZ (per channel) | Turns PTZ controls on for that channel (off by default) |
+| `button` PTZ up/down/left/right, zoom in/out, focus, presets 1–4 | Only for channels with the PTZ switch on |
+| `number` PTZ speed (1–8), PTZ move time (s) | Used by the PTZ buttons |
 
 - Each channel of a multi-channel recorder is its own device, named after the channel title set on the DVR.
 - Event **`sofia_dvr_alarm`** is fired for every alarm the device sends (`channel`, `event`, `status`, `start_time`, `raw`).
-- Service **`sofia_dvr.ptz`** — pan/tilt/zoom/focus/iris and presets.
+- **PTZ**: turn on the *PTZ* switch of a channel to get control buttons and speed/move-time settings for it; service **`sofia_dvr.ptz`** for automations (pan/tilt/zoom/focus/iris and presets).
 - Config flow, re-authentication, reconfigure, options flow; Polish and English translations.
 - Dangerous sofiactl commands (format storage, config import, firmware upgrade, telnet, ConfigSet) are intentionally **not** exposed.
+
+## Everything you can do – what and where
+
+### Channel names
+- **From the recorder:** each channel gets the title set on the DVR/NVR (e.g. `D07`, `Gate`); a channel without a title is called **Channel N**.
+- **Rename on the recorder** (its menu, web page, CMS or XMEye): the integration picks the new name up on its next connection (e.g. after restarting HA or reloading the integration).
+- **Rename only in Home Assistant:** Settings → Devices & services → channel device → pencil icon. The name on the recorder stays the same; HA offers to rename the entity IDs too.
+- The integration **never writes** names to the recorder.
+
+### Video and streams (Configure)
+- **Camera – main stream** (on by default): high-quality camera per channel, `camera.<channel>`.
+- **Camera – sub stream** (off by default): low-quality camera, `camera.<channel>_sub`. Select both for two cameras per channel (e.g. sub on dashboards, main for notification snapshots or Frigate). At least one must be selected.
+- **Enable RTSP video stream:** live video; when off, only snapshots are available.
+- **RTSP port:** 554 by default.
+- **RTSP URL template:** shared by all channels; the integration fills in the recorder address, port, username, password, channel number and stream (placeholders in curly braces: host, port, username, password, channel – 1-based, channel0 – 0-based, stream – 0 main, 1 sub). Change it only if your recorder uses a different URL format.
+- **Snapshots:** taken directly from the recorder (OPSNAP); if the firmware does not support it, a frame is grabbed from the RTSP stream.
+
+### Stream parameters (read-only)
+- Option **Stream resolution sensors** (on by default) adds **Resolution – main stream** and **Resolution – sub stream** sensors to every channel (Diagnostic).
+- Attributes: `fps`, `bitrate_kbps`, `codec` (H.264/H.265), `bitrate_control` (CBR/VBR), quality, GOP, video/audio enabled.
+- Refreshed every 10 minutes. The integration **never changes** these settings – change the resolution on the recorder or the IP camera.
+- Some NVRs don't report these values for IP channels; then the sensors are not created.
+
+### Motion and alarms (Configure)
+- **Motion sensors** (on by default): `binary_sensor.<channel>_motion`.
+- **Alarm push from the recorder** (on by default): instant motion reported by the recorder. Turn off if it sends bad alarms.
+- **Motion polling without push:** how often to poll motion when push is unavailable or off (5 s by default, 0 = off).
+- **Human detection, video loss, recording sensors:** off by default, each type can be turned on separately. Human detection needs alarm push.
+- **`sofia_dvr_alarm` event** for every alarm from the recorder (channel, event type, Start/Stop, time) – use it for other alarm types in automations.
+- Motion clears automatically after 5 minutes if the recorder never sends "Stop".
+
+### PTZ
+- **PTZ switch** on every channel (channel's Configuration section, off by default).
+- When on, the channel gets buttons: **up, down, left, right, zoom in, zoom out, presets 1–4**, plus **focus near/far** (disabled in the entity registry by default).
+- **PTZ speed** (1–8) and **PTZ move time** (seconds per press) settings, kept across restarts.
+- Service **`sofia_dvr.ptz`** for automations: all directions incl. diagonals, zoom, focus, iris, go to / set / clear preset.
+
+### Recorder
+- **Disk capacity / free / used** (when a disk is present) and **Last boot** sensors.
+- **Restart** and **Sync time** buttons (sets the recorder clock to HA time).
+- Every channel is a separate device connected via the recorder.
+
+### Connection and diagnostics
+- **Reconfigure:** change address, port, username or password without removing the integration.
+- **Re-authentication:** HA asks for a new password when the recorder rejects it.
+- Automatic reconnect when the connection drops.
+- **Download diagnostics:** read-only dump of the recorder's encoding and IP-channel settings, with passwords, IPs and serial numbers redacted. Attach it to an issue when something does not work.
+
+### What the integration intentionally does not do
+- It does not change resolution, bitrate, channel names or any other recorder configuration (writing configuration can break the recorder's settings).
+- No storage formatting, config import, firmware upgrade or telnet.
+- No playback of recordings stored on the recorder.
 
 ## Cheap Chinese DVRs, NVRs and IP cameras on HiSilicon chips (XiongMai Sofia)
 
@@ -95,6 +150,20 @@ HACS → ⋮ → **Custom repositories** → `https://github.com/grzestel/dvr-xv
 
 Copy `custom_components/sofia_dvr` to `/config/custom_components/` and restart Home Assistant.
 
+## Updating
+
+1. Open **Settings → Marketplace**, open **DVR/XVR/NVR Chinese CCTV Surveillance**.
+2. In the ⋮ menu select **Update information** to check GitHub right away (otherwise the Marketplace checks on its own schedule).
+3. Install the update and **restart Home Assistant** — updates always need a restart.
+
+The installed version is shown in the Marketplace (a release number, or a commit hash such as `0efe57a` when the repository has no releases). If a new feature does not appear, check there that the update was really installed.
+
+## Channel names and entities
+
+- Channel names come from the recorder. A channel with a title set on the DVR/NVR (e.g. `D07`, `Gate`) gets that name; a channel without a title is called **Channel N** (`Kanał N` in Polish). Rename channels on the recorder and the integration picks the new names up on its next connection, or rename the devices in Home Assistant with the pencil icon.
+- On a multi-channel recorder every channel is a separate device connected via the recorder. With default options each channel has: **Motion**, the **main stream camera** and the **PTZ** switch; plus the **sub stream camera** if enabled. Turning on PTZ for a channel adds 12 buttons and 2 settings to that channel only.
+- The recorder device itself holds the disk and last-boot sensors and the Restart / Sync time buttons.
+
 ## Configuration
 
 [![Add integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=sofia_dvr)
@@ -144,6 +213,8 @@ data:
 ```
 
 ## Troubleshooting
+
+**Download diagnostics** (Settings → Devices & services → DVR/XVR/NVR Chinese CCTV Surveillance → ⋮) reads the recorder's encoding and IP-channel settings (read-only; passwords, IPs and serial numbers are redacted). Attach it to an issue when a feature does not work with your device.
 
 ```yaml
 logger:
