@@ -18,7 +18,8 @@ Natywna integracja dla rejestratorów i kamer XiongMai („Sofia”, aplikacja X
 | `binary_sensor.*_utrata_obrazu` | Brak sygnału z kamery (włączasz w opcjach) |
 | `binary_sensor.*_nagrywanie` | Czy kanał nagrywa (włączasz w opcjach) |
 | `sensor.*_dysk_*` | Pojemność, wolne miejsce, zajętość dysku |
-| `sensor.*_ostatnie_uruchomienie` | Czas ostatniego restartu |
+| `sensor.*_ostatnie_uruchomienie` | Ostatnie uruchomienie / restart rejestratora, odczytane z jego dziennika zdarzeń (sprawdzane co 6 godzin, ostatnie 365 dni). Puste, jeśli dziennik nie ma takiego wpisu |
+| `sensor.*_laczny_czas_pracy` | Łączny czas pracy rejestratora, np. `4 lata 3 miesiące 2 dni 18 godzin 30 minut`; przeliczany raz dziennie; lata/miesiące/dni/godziny/minuty i łączna liczba dni w atrybutach |
 | `sensor.*_rozdzielczosc_*` (na kanał) | Rozdzielczość strumienia głównego i sub, **tylko odczyt**; w atrybutach klatki/s, bitrate, kodek, tryb bitrate, jakość, GOP |
 | `switch.*_ptz` (na kanał) | Włącza sterowanie PTZ dla kanału (domyślnie wył.) |
 | `button.*_ptz_*`, `button.*_preset_*` | Przyciski PTZ: góra, dół, lewo, prawo, przybliż, oddal, ostrość, presety 1–4 – tylko dla kanałów z włączonym PTZ |
@@ -31,6 +32,43 @@ Każdy kanał rejestratora wielokanałowego to osobne urządzenie w HA (nazwa = 
 Dodatkowo:
 - **zdarzenie `sofia_dvr_alarm`** dla każdego alarmu z urządzenia (`channel`, `event`, `status`, `start_time`, `raw`) – przydatne w automatyzacjach na inne typy alarmów (np. `VideoBlind`, `LocalAlarm`);
 - **usługa `sofia_dvr.ptz`** – obrót/zoom/ostrość i presety dla kamer PTZ.
+
+## Co nowego – historia zmian
+
+### 1.5.0
+- Nowy czujnik **Ostatnie uruchomienie**: data ostatniego restartu lub włączenia rejestratora, odczytana z jego dziennika zdarzeń (tylko odczyt, sprawdzane co 6 godzin, ostatnie 365 dni).
+- **Diagnostyka** zawiera podsumowanie dziennika zdarzeń: typy wpisów i 60 najnowszych wpisów, z zamaskowanymi adresami IP.
+
+### 1.4.1
+- Czujnik „Ostatnie uruchomienie” liczony z licznika pracy zastąpiony czujnikiem **Łączny czas pracy** (pole DeviceRunTime to licznik od nowości, a nie od ostatniego włączenia). Wartość w latach, miesiącach, dniach, godzinach i minutach, przeliczana raz dziennie. Stara encja jest usuwana automatycznie.
+
+### 1.4.0
+- **Ikona integracji** (`brand/icon.png`) widoczna w Home Assistant i Marketplace.
+- **PTZ**: przełącznik *PTZ* na każdym kanale. Po włączeniu kanał dostaje przyciski (góra, dół, lewo, prawo, przybliż, oddal, ostrość, presety 1–4) oraz ustawienia *Prędkość PTZ* i *Czas ruchu PTZ*. Wyłączenie usuwa te encje.
+- Zapisanie opcji nie kasuje już ustawień zrobionych przełącznikami PTZ.
+
+### 1.3.1
+- **Pobierz diagnostykę**: odczyt ustawień kodowania i kanałów IP z rejestratora, z ukrytymi hasłami, adresami IP i numerami seryjnymi.
+
+### 1.3.0
+- Czujniki **Rozdzielczość – strumień główny / sub** na każdym kanale (klatki/s, bitrate, kodek, tryb bitrate, jakość, GOP w atrybutach). Tylko odczyt, z opcją wyłączenia.
+
+### 1.2.0
+- Opcje **Kamera – strumień główny** i **Kamera – strumień dodatkowy / sub**: jedna lub obie kamery na kanał (`camera.<kanał>` i `camera.<kanał>_sub`). Zastępują dawny wybór jednego strumienia (stare ustawienie jest przenoszone).
+
+### 1.1.2
+- Naprawione tworzenie kamer w Home Assistant 2026.12 i nowszym (kanały podpinane pod rejestrator nowym sposobem).
+- Usunięta funkcja wycofywana w HA 2026.12.
+- Dopisane źródło sofiactl na GitLabie.
+
+### 1.1.1
+- Naprawiony błąd „formatjs MISSING_VALUE” pod polem szablonu adresu RTSP w opcjach.
+
+### 1.1.0
+- Opcje włączania i wyłączania: czujników ruchu, alarmów push, odpytywania ruchu (z interwałem), wykrycia osoby, utraty obrazu i nagrywania.
+
+### 1.0.0
+- Pierwsza wersja: konfiguracja przez interfejs, kamery (zdjęcia i RTSP), ruch z alarmów push, czujniki dysku, przyciski restartu i synchronizacji czasu, usługa PTZ, zdarzenie `sofia_dvr_alarm`.
 
 ## Wszystkie możliwości – co i gdzie ustawisz
 
@@ -69,7 +107,7 @@ Dodatkowo:
 - Usługa **`sofia_dvr.ptz`** do automatyzacji: wszystkie kierunki i skosy, zoom, ostrość, przysłona, przejście do presetu, zapis i usunięcie presetu.
 
 ### Rejestrator
-- Czujniki **Dysk – pojemność / wolne miejsce / zajętość** (gdy jest dysk) i **Ostatnie uruchomienie**.
+- Czujniki **Dysk – pojemność / wolne miejsce / zajętość** (gdy jest dysk) i **Łączny czas pracy** (przeliczany raz dziennie).
 - Przyciski **Uruchom ponownie** i **Synchronizuj czas** (ustawia zegar rejestratora na czas HA).
 - Każdy kanał to osobne urządzenie „połączone przez” rejestrator.
 
@@ -90,7 +128,7 @@ Dodatkowo:
 
 | Urządzenie | Producent | Typ | Oprogramowanie | Sprawdzone |
 |---|---|---|---|---|
-| NBD8008R-PL | SMAR IP | NVR, 16 kanałów | V4.03.R11.345B1202.12001.130000.0000000 | Logowanie, 16 kanałów z nazwami z rejestratora, kamery ze strumieniem głównym i sub (obraz na żywo i zdjęcia), czujniki ruchu, czujniki dysku i ostatniego uruchomienia, sterowanie PTZ (Home Assistant 2026.12) |
+| NBD8008R-PL | SMAR IP | NVR, 16 kanałów | V4.03.R11.345B1202.12001.130000.0000000 | Logowanie, 16 kanałów z nazwami z rejestratora, kamery ze strumieniem głównym i sub (obraz na żywo i zdjęcia), czujniki ruchu, czujniki dysku i łącznego czasu pracy, sterowanie PTZ (Home Assistant 2026.12) |
 
 Czujniki rozdzielczości strumieni nie działają na tym rejestratorze (nie podaje ustawień kodowania dla kanałów IP).
 
@@ -170,7 +208,7 @@ Zainstalowaną wersję widać w Marketplace (numer wydania albo skrót commita, 
 
 - Nazwy kanałów pochodzą z rejestratora. Kanał, który ma w DVR/NVR ustawiony tytuł (np. `D07`, `Brama`), dostaje tę nazwę; kanał bez tytułu nazywa się **Kanał N**. Zmień nazwy w rejestratorze, a integracja przejmie je przy kolejnym połączeniu — albo zmień nazwę urządzenia w Home Assistant ikoną ołówka.
 - W rejestratorze wielokanałowym każdy kanał jest osobnym urządzeniem „połączonym przez” rejestrator. Przy domyślnych opcjach każdy kanał ma: **Ruch**, **kamerę – strumień główny** i przełącznik **PTZ**; do tego **kamerę sub**, jeśli jest włączona. Włączenie PTZ na kanale dodaje 12 przycisków i 2 ustawienia tylko na tym kanale.
-- Samo urządzenie rejestratora ma czujniki dysku i ostatniego uruchomienia oraz przyciski Uruchom ponownie i Synchronizuj czas.
+- Samo urządzenie rejestratora ma czujniki dysku i łącznego czasu pracy oraz przyciski Uruchom ponownie i Synchronizuj czas.
 
 ## Opcje (Konfiguruj)
 

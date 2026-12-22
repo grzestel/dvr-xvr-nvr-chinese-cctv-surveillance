@@ -17,5 +17,5 @@
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/grzestel/dvr-xvr-nvr-chinese-cctv-surveillance/issues",
   "requirements": [],
-  "version": "1.4.0"
+  "version": "1.5.0"
 }

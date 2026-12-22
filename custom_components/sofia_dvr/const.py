@@ -70,3 +70,7 @@ def camera_streams(options) -> tuple[bool, bool]:
 def ptz_channels(options) -> set[int]:
     """Channels for which PTZ control entities are enabled."""
     return {int(c) for c in options.get(CONF_PTZ_CHANNELS, [])}
+
+LOG_REFRESH = 6 * 3600  # s, how often to scan the event log for the last start
+LOG_DAYS = 365
+BOOT_LOG_KEYWORDS = ("reboot", "restart", "poweron", "power on", "startup", "start up", "boot")

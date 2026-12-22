@@ -22,7 +22,8 @@ Native Home Assistant integration for XiongMai **"Sofia"** DVRs, NVRs and IP cam
 | `binary_sensor` Video loss | Optional |
 | `binary_sensor` Recording | Optional |
 | `sensor` Disk capacity / free / used | Diagnostic, created only if a disk is reported |
-| `sensor` Last boot | Diagnostic |
+| `sensor` Last start | Diagnostic: newest start/reboot entry from the recorder's event log (scanned every 6 hours, last 365 days). Empty if the log has no such entry |
+| `sensor` Total running time | Diagnostic: total running time reported by the recorder, e.g. `4 years 3 months 2 days 18 hours 30 minutes`; recalculated once a day; years/months/days/hours/minutes and total days as attributes |
 | `sensor` Resolution – main / sub stream (per channel) | Diagnostic, **read-only**: resolution as state; FPS, bitrate, codec, bitrate control, quality, GOP as attributes |
 | `button` Restart / Sync time | |
 | `switch` PTZ (per channel) | Turns PTZ controls on for that channel (off by default) |
@@ -34,6 +35,18 @@ Native Home Assistant integration for XiongMai **"Sofia"** DVRs, NVRs and IP cam
 - **PTZ**: turn on the *PTZ* switch of a channel to get control buttons and speed/move-time settings for it; service **`sofia_dvr.ptz`** for automations (pan/tilt/zoom/focus/iris and presets).
 - Config flow, re-authentication, reconfigure, options flow; Polish and English translations.
 - Dangerous sofiactl commands (format storage, config import, firmware upgrade, telnet, ConfigSet) are intentionally **not** exposed.
+
+## What's new
+
+**1.5.0**
+- New **Last start** sensor: the date of the recorder's last start/reboot, read from its event log (read-only, scanned every 6 hours, last 365 days).
+- **Diagnostics** include a summary of the event log (entry types and the newest 60 entries, IP addresses masked).
+
+**1.4.1** – *Total running time* sensor (years, months, days, hours, minutes; recalculated daily) replaces the old uptime-based *Last boot*.
+
+**1.4.0** – PTZ switch per channel with control buttons and speed/move-time settings; integration icon.
+
+Full history: [CHANGELOG.md](CHANGELOG.md).
 
 ## Everything you can do – what and where
 
@@ -72,7 +85,7 @@ Native Home Assistant integration for XiongMai **"Sofia"** DVRs, NVRs and IP cam
 - Service **`sofia_dvr.ptz`** for automations: all directions incl. diagonals, zoom, focus, iris, go to / set / clear preset.
 
 ### Recorder
-- **Disk capacity / free / used** (when a disk is present) and **Last boot** sensors.
+- **Disk capacity / free / used** (when a disk is present) and **Total running time** (recalculated once a day).
 - **Restart** and **Sync time** buttons (sets the recorder clock to HA time).
 - Every channel is a separate device connected via the recorder.
 
@@ -93,7 +106,7 @@ Native Home Assistant integration for XiongMai **"Sofia"** DVRs, NVRs and IP cam
 
 | Device | Manufacturer | Type | Firmware | Verified |
 |---|---|---|---|---|
-| NBD8008R-PL | SMAR IP | NVR, 16 channels | V4.03.R11.345B1202.12001.130000.0000000 | Login, 16 channels with names from the NVR, main and sub stream cameras (live view and snapshots), motion sensors, disk and last-boot sensors, PTZ control (Home Assistant 2026.12) |
+| NBD8008R-PL | SMAR IP | NVR, 16 channels | V4.03.R11.345B1202.12001.130000.0000000 | Login, 16 channels with names from the NVR, main and sub stream cameras (live view and snapshots), motion sensors, disk and total running time sensors, PTZ control (Home Assistant 2026.12) |
 
 Stream resolution sensors are not available on this NVR (it does not report encoding settings for IP channels).
 
@@ -170,7 +183,7 @@ The installed version is shown in the Marketplace (a release number, or a commit
 
 - Channel names come from the recorder. A channel with a title set on the DVR/NVR (e.g. `D07`, `Gate`) gets that name; a channel without a title is called **Channel N** (`Kanał N` in Polish). Rename channels on the recorder and the integration picks the new names up on its next connection, or rename the devices in Home Assistant with the pencil icon.
 - On a multi-channel recorder every channel is a separate device connected via the recorder. With default options each channel has: **Motion**, the **main stream camera** and the **PTZ** switch; plus the **sub stream camera** if enabled. Turning on PTZ for a channel adds 12 buttons and 2 settings to that channel only.
-- The recorder device itself holds the disk and last-boot sensors and the Restart / Sync time buttons.
+- The recorder device itself holds the disk and total running time sensors and the Restart / Sync time buttons.
 
 ## Configuration
 

@@ -43,6 +43,13 @@ async def test_flow_and_setup(hass: HomeAssistant, dvr):
     assert all(d.via_device_id == main.id for d in devs if d.id != main.id)
     assert len([e for e in states if e.startswith("camera.")]) == 4
 
+    rt = hass.states.get("sensor.mbd6304t_127_0_0_1_total_running_time")
+    print("RUNTIME", rt.state, rt.attributes)
+    assert rt.state == "2 days 12 hours 0 minutes" and rt.attributes["total_days"] == 2.5
+    assert hass.states.get("sensor.mbd6304t_127_0_0_1_last_boot") is None
+    ls = hass.states.get("sensor.mbd6304t_127_0_0_1_last_start")
+    print("LAST START", ls.state, ls.attributes)
+    assert ls.attributes["log_time"] == "2026-12-20 18:30:05" and ls.attributes["log_type"] == "Reboot"
     res = hass.states.get("sensor.brama_resolution_main_stream")
     print("RES", res.state, res.attributes)
     assert res.state == "1080P" and res.attributes["fps"] == 25 and res.attributes["bitrate_kbps"] == 2048
@@ -209,6 +216,8 @@ async def test_diagnostics(hass: HomeAssistant, socket_enabled):
     assert "secret" not in txt and "abc123def" not in txt and "127.0.0.1" not in txt
     assert diag["device"]["config"]["Simplify.Encode"]["Ret"] == 100
     assert diag["device"]["config"]["NetWork.RemoteDeviceV3"]["Ret"] == 103
+    assert diag["device"]["log"]["types"] == {"Reboot": 2, "LogIn": 1, "SetTime": 1}
+    assert "192.168.88.5" not in str(diag)
     assert not any(m in (1040, 1450, 1400) for m, b in d.received)  # read-only
     assert await hass.config_entries.async_unload(entry.entry_id)
     await d.stop()

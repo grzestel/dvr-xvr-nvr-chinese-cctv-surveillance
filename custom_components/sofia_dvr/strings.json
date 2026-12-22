@@ -120,14 +120,17 @@
       "disk_used": {
         "name": "Disk used"
       },
-      "last_boot": {
-        "name": "Last boot"
-      },
       "resolution_main": {
         "name": "Resolution – main stream"
       },
       "resolution_sub": {
         "name": "Resolution – sub stream"
+      },
+      "total_runtime": {
+        "name": "Total running time"
+      },
+      "last_start": {
+        "name": "Last start"
       }
     },
     "button": {

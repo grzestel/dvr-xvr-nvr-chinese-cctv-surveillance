@@ -39,6 +39,7 @@ LOGIN_RSP = 1001
 LOGOUT_REQ = 1001
 KEEPALIVE_REQ = 1006
 SYSINFO_REQ = 1020
+LOGSEARCH_REQ = 1442
 CONFIG_GET = 1042
 CONFIG_CHANNELTITLE_GET = 1048
 ABILITY_GET = 1360
@@ -464,6 +465,35 @@ class SofiaClient:
             raise
         except (SofiaError, ValueError) as err:
             return {"error": str(err)}
+
+    async def query_log(
+        self, begin: datetime, end: datetime, max_pages: int = 20
+    ) -> list[dict[str, Any]]:
+        """Read-only: the recorder's event log between begin and end (device local time)."""
+        entries: list[dict[str, Any]] = []
+        position = 0
+        for _ in range(max_pages):
+            data = await self.request(
+                LOGSEARCH_REQ,
+                {
+                    "Name": "OPLogQuery",
+                    "OPLogQuery": {
+                        "BeginTime": begin.strftime("%Y-%m-%d %H:%M:%S"),
+                        "EndTime": end.strftime("%Y-%m-%d %H:%M:%S"),
+                        "LogPosition": position,
+                        "Type": "LogAll",
+                    },
+                },
+            )
+            page = data.get("OPLogQuery") or []
+            if not isinstance(page, list) or not page:
+                break
+            entries.extend(e for e in page if isinstance(e, dict))
+            last_pos = parse_int(page[-1].get("Position"))
+            if last_pos is None or last_pos + 1 <= position or len(page) < 2:
+                break
+            position = last_pos + 1
+        return entries
 
     async def get_config(self, name: str) -> Any:
         data = await self.command(CONFIG_GET, name)

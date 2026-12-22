@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0
+- *Last start* sensor: the newest start/reboot entry from the recorder's event log (read-only, scanned every 6 hours).
+- Diagnostics include a summary of the event log (entry types and the newest 60 entries, IP addresses masked).
+
+## 1.4.1
+- *Last boot* replaced by *Total running time* (the recorder's DeviceRunTime is a lifetime counter, not uptime). Shown as years, months, days, hours and minutes, recalculated once a day. The old entity is removed.
+
 ## 1.4.0
 - Integration icon (`brand/icon.png`) shown in Home Assistant and the Marketplace.
 - PTZ: a *PTZ* switch on every channel. When on, the channel gets buttons (up, down, left, right, zoom in/out, focus near/far, presets 1–4) and *PTZ speed* / *PTZ move time* settings. Turning it off removes them.

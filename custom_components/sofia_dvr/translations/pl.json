@@ -120,14 +120,17 @@
       "disk_used": {
         "name": "Dysk – zajętość"
       },
-      "last_boot": {
-        "name": "Ostatnie uruchomienie"
-      },
       "resolution_main": {
         "name": "Rozdzielczość – strumień główny"
       },
       "resolution_sub": {
         "name": "Rozdzielczość – sub"
+      },
+      "total_runtime": {
+        "name": "Łączny czas pracy"
+      },
+      "last_start": {
+        "name": "Ostatnie uruchomienie"
       }
     },
     "button": {

@@ -49,6 +49,16 @@ class FakeDVR:
                 elif msgid == 1042 and name == "Simplify.Encode":
                     fmt = lambda res, fps, br: {"AudioEnable": False, "VideoEnable": True, "Video": {"BitRate": br, "BitRateControl": "VBR", "Compression": "H.265", "FPS": fps, "GOP": 2, "Quality": 4, "Resolution": res}}
                     w.write(self.pkt(1043, {"Ret": 100, "Name": "Simplify.Encode", "Simplify.Encode": [{"MainFormat": fmt("1080P", 25, 2048), "ExtraFormat": fmt("D1", 10, 512)}] * self.channels}))
+                elif msgid == 1442:
+                    pos = body["OPLogQuery"]["LogPosition"]
+                    log = [
+                        {"Position": 0, "Time": "2026-11-03 07:12:40", "Type": "Reboot", "User": "System", "Data": ""},
+                        {"Position": 1, "Time": "2026-12-01 10:00:00", "Type": "LogIn", "User": "admin", "Data": "192.168.88.5"},
+                        {"Position": 2, "Time": "2026-12-20 18:30:05", "Type": "Reboot", "User": "System", "Data": ""},
+                        {"Position": 3, "Time": "2026-12-21 08:00:00", "Type": "SetTime", "User": "admin", "Data": ""},
+                    ]
+                    page = log[pos:pos + 2]
+                    w.write(self.pkt(1443, {"Ret": 100, "Name": "OPLogQuery", "OPLogQuery": page or None}))
                 elif msgid == 1048:
                     w.write(self.pkt(1049, {"Ret": 100, "Name": "ChannelTitle", "ChannelTitle": ["Brama", "Ogród", "", "Garaż"][: self.channels]}))
                 elif msgid == 1500:

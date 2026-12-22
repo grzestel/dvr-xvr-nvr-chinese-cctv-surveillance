@@ -5,14 +5,22 @@ Everything here is READ-ONLY: only "get" requests are sent to the recorder.
 
 from __future__ import annotations
 
+from collections import Counter
+from datetime import timedelta
+import re
 from typing import Any
 
 from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
+
+from .const import LOG_DAYS
 
 from .coordinator import SofiaConfigEntry
 from .sofia import ABILITY_GET, CONFIG_GET, SYSINFO_REQ, SofiaConnectionError
+
+_IP = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b")
 
 TO_REDACT = {
     CONF_PASSWORD,
@@ -74,6 +82,22 @@ async def async_get_config_entry_diagnostics(
             device["WorkState"] = await client.read_raw(SYSINFO_REQ, "WorkState")
             device["config"] = {n: await client.read_raw(CONFIG_GET, n) for n in CONFIG_SECTIONS}
             device["ability"] = {n: await client.read_raw(ABILITY_GET, n) for n in ABILITIES}
+            now = dt_util.now().replace(tzinfo=None)
+            try:
+                log = await client.query_log(now - timedelta(days=LOG_DAYS), now)
+            except SofiaConnectionError:
+                raise
+            except Exception as err:  # noqa: BLE001
+                device["log"] = {"error": str(err)}
+            else:
+                device["log"] = {
+                    "entries": len(log),
+                    "types": dict(Counter(str(e.get("Type")) for e in log)),
+                    "newest": [
+                        {"Type": e.get("Type"), "Time": e.get("Time"), "Data": _IP.sub("x.x.x.x", str(e.get("Data", "")))}
+                        for e in sorted(log, key=lambda e: str(e.get("Time")), reverse=True)[:60]
+                    ],
+                }
         except SofiaConnectionError as err:
             device["error"] = f"connection lost: {err}"
     else:
@@ -91,6 +115,7 @@ async def async_get_config_entry_diagnostics(
                 "device_type": client.device_type,
                 "channel_titles": data.channel_titles if data else [],
                 "encode_parsed": data.encode if data else [],
+                "last_start_event": coordinator.last_start_event,
             },
             "device": device,
         },

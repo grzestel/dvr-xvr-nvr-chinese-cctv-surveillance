@@ -17,6 +17,9 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    BOOT_LOG_KEYWORDS,
+    LOG_DAYS,
+    LOG_REFRESH,
     CONF_ALARM_PUSH,
     CONF_ENCODING_ENABLED,
     ENCODING_REFRESH,
@@ -86,10 +89,12 @@ class SofiaCoordinator(DataUpdateCoordinator[SofiaData]):
         self.human: dict[int, bool] = {}
         self.last_alarm: dict[int, dict[str, Any]] = {}
         self._clear_timers: dict[tuple[str, int], CALLBACK_TYPE] = {}
-        self._last_boot: datetime | None = None
         self._last_full = 0.0
         self._last_encode = 0.0
         self.ptz_settings: dict[tuple[int, str], float] = {}
+        self.last_start: datetime | None = None
+        self.last_start_event: dict[str, Any] | None = None
+        self._last_log = 0.0
         self.motion_enabled = True
         self.motion_polling = False
         self._session_info: tuple[dict[str, Any], list[str]] = ({}, [])
@@ -152,6 +157,9 @@ class SofiaCoordinator(DataUpdateCoordinator[SofiaData]):
             ):
                 self._last_encode = time.monotonic()
                 encode = await self._optional(self.client.get_encode_config(), encode)
+            if fresh or time.monotonic() - self._last_log >= LOG_REFRESH:
+                self._last_log = time.monotonic()
+                await self._optional(self._scan_log_for_start(), None)
         except SofiaAuthError as err:
             await self.client.close()
             raise ConfigEntryAuthFailed(str(err)) from err
@@ -274,6 +282,25 @@ class SofiaCoordinator(DataUpdateCoordinator[SofiaData]):
             return bool(parse_int(rec)) if not isinstance(rec, bool) else rec
         return None
 
+    async def _scan_log_for_start(self) -> None:
+        """Find the newest start/reboot entry in the recorder's event log (read-only)."""
+        now = dt_util.now().replace(tzinfo=None)
+        entries = await self.client.query_log(now - timedelta(days=LOG_DAYS), now)
+        best: tuple[datetime, dict[str, Any]] | None = None
+        for entry in entries:
+            kind = str(entry.get("Type", "")).lower()
+            if not any(k in kind for k in BOOT_LOG_KEYWORDS):
+                continue
+            try:
+                when = datetime.strptime(str(entry.get("Time")), "%Y-%m-%d %H:%M:%S")
+            except ValueError:
+                continue
+            if best is None or when > best[0]:
+                best = (when, entry)
+        if best:
+            self.last_start = dt_util.as_utc(best[0].replace(tzinfo=dt_util.get_default_time_zone()))
+            self.last_start_event = {"type": best[1].get("Type"), "time": best[1].get("Time")}
+
     def encode_info(self, channel: int, stream: str) -> dict[str, Any] | None:
         """Read-only encoding settings of a channel's "main" or "sub" stream."""
         enc = self.data.encode if self.data else []
@@ -296,13 +323,7 @@ class SofiaCoordinator(DataUpdateCoordinator[SofiaData]):
                 free += r or 0
         return (total, free) if found else None
 
-    def last_boot(self) -> datetime | None:
+    def total_runtime_minutes(self) -> int | None:
+        """Total running time reported by the recorder (DeviceRunTime, minutes)."""
         info = self.data.system_info if self.data else {}
-        minutes = parse_int(info.get("DeviceRunTime"))
-        if minutes is None:
-            return None
-        boot = (dt_util.utcnow() - timedelta(minutes=minutes)).replace(second=0, microsecond=0)
-        # Stabilise value so it doesn't change on every poll.
-        if self._last_boot is None or abs((boot - self._last_boot).total_seconds()) > 300:
-            self._last_boot = boot
-        return self._last_boot
+        return parse_int(info.get("DeviceRunTime"))
