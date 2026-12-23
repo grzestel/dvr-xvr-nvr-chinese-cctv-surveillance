@@ -180,6 +180,13 @@ Copy `custom_components/sofia_dvr` to `/config/custom_components/` and restart H
 
 The installed version is shown in the Marketplace (a release number, or a commit hash such as `0efe57a` when the repository has no releases). If a new feature does not appear, check there that the update was really installed.
 
+> **For the repository owner:** once the repository has at least one release, the Marketplace installs **releases only**, not the latest code on `main`. Uploading the files is not enough. For every new version:
+> 1. bump `version` in `custom_components/sofia_dvr/manifest.json` and add the changes to `CHANGELOG.md`;
+> 2. push to GitHub and wait until the checks in **Actions** are green;
+> 3. **Releases → Draft a new release → tag `vX.Y.Z`** (same number as in the manifest) **→ Publish release**.
+>
+> Only then does the Marketplace offer the update. README-only changes don't need a new release.
+
 ## Channel names and entities
 
 - Channel names come from the recorder. A channel with a title set on the DVR/NVR (e.g. `D07`, `Gate`) gets that name; a channel without a title is called **Channel N** (`Kanał N` in Polish). Rename channels on the recorder and the integration picks the new names up on its next connection, or rename the devices in Home Assistant with the pencil icon.

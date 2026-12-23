@@ -205,6 +205,13 @@ HACS → ⋮ → **Niestandardowe repozytoria** → `https://github.com/grzestel
 
 Zainstalowaną wersję widać w Marketplace (numer wydania albo skrót commita, np. `0efe57a`, gdy repozytorium nie ma wydań). Jeśli nowa funkcja się nie pojawia, sprawdź tam najpierw, czy aktualizacja na pewno się zainstalowała.
 
+> **Dla autora repozytorium:** gdy repozytorium ma już choć jedno wydanie (release), Marketplace instaluje **tylko wydania**, a nie najnowszy kod z gałęzi `main`. Samo wgranie plików nie wystarczy. Przy każdej nowej wersji:
+> 1. zmień `version` w `custom_components/sofia_dvr/manifest.json` i dopisz zmiany do `CHANGELOG.md`;
+> 2. wgraj pliki na GitHuba i poczekaj, aż testy w zakładce **Actions** będą zielone;
+> 3. **Releases → Draft a new release → tag `vX.Y.Z`** (taki sam numer jak w manifeście) **→ Publish release**.
+>
+> Dopiero wtedy Marketplace pokaże aktualizację. Zmiany tylko w README nie wymagają nowego wydania.
+
 ## Nazwy kanałów i encje
 
 - Nazwy kanałów pochodzą z rejestratora. Kanał, który ma w DVR/NVR ustawiony tytuł (np. `D07`, `Brama`), dostaje tę nazwę; kanał bez tytułu nazywa się **Kanał N**. Zmień nazwy w rejestratorze, a integracja przejmie je przy kolejnym połączeniu — albo zmień nazwę urządzenia w Home Assistant ikoną ołówka.
