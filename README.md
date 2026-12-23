@@ -106,9 +106,10 @@ Full history: [CHANGELOG.md](CHANGELOG.md).
 
 | Device | Manufacturer | Type | Firmware | Verified |
 |---|---|---|---|---|
-| NBD8008R-PL | SMAR IP | NVR, 16 channels | V4.03.R11.345B1202.12001.130000.0000000 | Login, 16 channels with names from the NVR, main and sub stream cameras (live view and snapshots), motion sensors, disk and total running time sensors, PTZ control (Home Assistant 2026.12) |
+| NBD8008R-PL | SMAR | NVR, 16 IP channels | V4.03.R11.345B1202.12001.130000.0000000 | Login, 16 channels with names from the NVR, main and sub stream cameras (live view and snapshots), motion sensors, PTZ control, disk sensors, total running time, last start from the event log (Home Assistant 2026.12) |
+| AHB7008T-MHV2 | SMAR | Hybrid DVR (HVR), 8 analog/AHD channels | V4.02.R11.00000140.12201.131100.00000 | Login, 8 channels, main and sub stream cameras, instant motion (alarm push), stream resolution sensors (e.g. 1080P / 720P / 650TVL main, CIF sub, with FPS and codec), disk sensors, total running time, last start from the event log (Home Assistant 2026.12) |
 
-Stream resolution sensors are not available on this NVR (it does not report encoding settings for IP channels).
+Stream resolution sensors are not available on the NBD8008R-PL (the NVR does not store encoding settings of its IP cameras); on the AHB7008T-MHV2 they work. PTZ has not been tested on the AHB7008T-MHV2.
 
 ### ✅ Tested with sofiactl
 

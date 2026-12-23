@@ -128,9 +128,10 @@ Dodatkowo:
 
 | Urządzenie | Producent | Typ | Oprogramowanie | Sprawdzone |
 |---|---|---|---|---|
-| NBD8008R-PL | SMAR IP | NVR, 16 kanałów | V4.03.R11.345B1202.12001.130000.0000000 | Logowanie, 16 kanałów z nazwami z rejestratora, kamery ze strumieniem głównym i sub (obraz na żywo i zdjęcia), czujniki ruchu, czujniki dysku i łącznego czasu pracy, sterowanie PTZ (Home Assistant 2026.12) |
+| NBD8008R-PL | SMAR | NVR, 16 kanałów IP | V4.03.R11.345B1202.12001.130000.0000000 | Logowanie, 16 kanałów z nazwami z rejestratora, kamery ze strumieniem głównym i sub (obraz na żywo i zdjęcia), czujniki ruchu, sterowanie PTZ, czujniki dysku, łączny czas pracy, ostatnie uruchomienie z dziennika zdarzeń (Home Assistant 2026.12) |
+| AHB7008T-MHV2 | SMAR | Rejestrator hybrydowy (HVR), 8 kanałów analogowych/AHD | V4.02.R11.00000140.12201.131100.00000 | Logowanie, 8 kanałów, kamery ze strumieniem głównym i sub, natychmiastowy ruch (alarmy push), czujniki rozdzielczości strumieni (np. 1080P / 720P / 650TVL główny, CIF sub, z klatkami/s i kodekiem), czujniki dysku, łączny czas pracy, ostatnie uruchomienie z dziennika zdarzeń (Home Assistant 2026.12) |
 
-Czujniki rozdzielczości strumieni nie działają na tym rejestratorze (nie podaje ustawień kodowania dla kanałów IP).
+Czujniki rozdzielczości strumieni nie działają na NBD8008R-PL (NVR nie przechowuje ustawień kodowania swoich kamer IP), a na AHB7008T-MHV2 działają. PTZ nie był sprawdzany na AHB7008T-MHV2.
 
 ### ✅ Przetestowane z sofiactl
 
