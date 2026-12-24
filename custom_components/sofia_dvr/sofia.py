@@ -277,6 +277,11 @@ class SofiaClient:
         if not self.connected or self._writer is None:
             raise SofiaConnectionError("Not connected")
         async with self._lock:
+            # The connection may have dropped while we waited for the lock
+            # (e.g. the recorder's nightly auto-reboot).
+            writer = self._writer
+            if not self.connected or writer is None:
+                raise SofiaConnectionError("Not connected")
             payload = b""
             if body is not None:
                 if msgid != LOGIN_REQ:
@@ -285,12 +290,12 @@ class SofiaClient:
             loop = asyncio.get_running_loop()
             self._pending = loop.create_future()
             try:
-                self._writer.write(self._build(msgid, payload))
-                await self._writer.drain()
+                writer.write(self._build(msgid, payload))
+                await writer.drain()
                 return await asyncio.wait_for(self._pending, self.timeout)
             except asyncio.TimeoutError as err:
                 raise SofiaConnectionError(f"Timeout waiting for reply to {msgid}") from err
-            except (ConnectionError, OSError) as err:
+            except (ConnectionError, OSError, RuntimeError) as err:
                 raise SofiaConnectionError(str(err)) from err
             finally:
                 self._pending = None
