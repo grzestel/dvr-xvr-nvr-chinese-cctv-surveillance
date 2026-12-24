@@ -189,6 +189,10 @@ Albo ręcznie:
 4. Otwórz **DVR/XVR/NVR Chinese CCTV Surveillance** i kliknij **Zainstaluj**.
 5. Wejdź w **Ustawienia → Urządzenia i usługi → Dodaj integrację → DVR/XVR/NVR Chinese CCTV Surveillance** i wpisz adres rejestratora, port (34567), użytkownika i hasło.
 
+   <img src="docs/images/add-integration.png" alt="Okno Dodaj urządzenie lub integrację: po wpisaniu xvr widać integrację DVR/XVR/NVR Chinese CCTV Surveillance z ikoną kamery" width="560">
+
+   Po kliknięciu integracji pojawi się formularz:
+
    <img src="docs/images/config-flow.png" alt="Formularz dodawania rejestratora: adres IP, port CMS 34567, użytkownik, hasło, sposób wysyłania hasła MD5 (Sofia)" width="420">
 
 > Przycisk „Dodaj integrację” działa dopiero **po** zainstalowaniu integracji. Wcześniej Home Assistant pokazuje błąd „Ta integracja nie obsługuje konfiguracji za pośrednictwem interfejsu użytkownika”.

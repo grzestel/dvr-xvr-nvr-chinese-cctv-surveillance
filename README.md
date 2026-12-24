@@ -166,6 +166,10 @@ Or add it by hand:
 4. Open **DVR/XVR/NVR Chinese CCTV Surveillance** and select **Install**.
 5. Go to **Settings → Devices & services → Add integration → DVR/XVR/NVR Chinese CCTV Surveillance** and enter the recorder's address, port (34567), username and password.
 
+   <img src="docs/images/add-integration.png" alt="Add device or integration dialog: typing xvr shows DVR/XVR/NVR Chinese CCTV Surveillance with the camera icon" width="560">
+
+   Selecting it opens the setup form:
+
    <img src="docs/images/config-flow.png" alt="Add recorder form: IP address, CMS port 34567, username, password, password hash MD5 (Sofia)" width="420">
 
    *(The form is shown in Polish; it follows your Home Assistant language.)*
