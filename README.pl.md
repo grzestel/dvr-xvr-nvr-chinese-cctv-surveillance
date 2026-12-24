@@ -4,6 +4,8 @@
 
 Natywna integracja dla rejestratorów i kamer XiongMai („Sofia”, aplikacja XMEye / CMS), zbudowana na protokole z projektu **sofiactl**. Rozmawia z urządzeniem bezpośrednio przez port CMS (domyślnie **34567**), bez Perla, MQTT i serwera alarmów.
 
+<p align="center"><img src="docs/images/recorder.png" alt="Ilustracja małego rejestratora CCTV (DVR/NVR) ze złączami VGA, HDMI, RJ45, USB i DC 12V" width="600"></p>
+
 > [!NOTE]
 > **Na podstawie [sofiactl](https://gitlab.com/667bdrm/sofiactl) autorstwa 667bdrm** ([GitLab](https://gitlab.com/667bdrm/sofiactl), [kopia na GitHubie](https://github.com/667bdrm/sofiactl)).
 > Cała wiedza o protokole użyta w tej integracji — format pakietów, hash hasła MD5-Sofia, numery komunikatów, kody błędów, komendy alarmów, snapshotu, PTZ, restartu i ustawiania czasu — pochodzi z tego projektu. Ta integracja to jego port do Pythona (asyncio) dla Home Assistanta. Podziękowania dla autora i współtwórców sofiactl!
@@ -186,6 +188,8 @@ Albo ręcznie:
 3. Link GitHub: `https://github.com/grzestel/dvr-xvr-nvr-chinese-cctv-surveillance` (albo `grzestel/dvr-xvr-nvr-chinese-cctv-surveillance`) → **Dodaj**. Jeśli zapyta o typ, wybierz **Integracja**.
 4. Otwórz **DVR/XVR/NVR Chinese CCTV Surveillance** i kliknij **Zainstaluj**.
 5. Wejdź w **Ustawienia → Urządzenia i usługi → Dodaj integrację → DVR/XVR/NVR Chinese CCTV Surveillance** i wpisz adres rejestratora, port (34567), użytkownika i hasło.
+
+   <img src="docs/images/config-flow.png" alt="Formularz dodawania rejestratora: adres IP, port CMS 34567, użytkownik, hasło, sposób wysyłania hasła MD5 (Sofia)" width="420">
 
 > Przycisk „Dodaj integrację” działa dopiero **po** zainstalowaniu integracji. Wcześniej Home Assistant pokazuje błąd „Ta integracja nie obsługuje konfiguracji za pośrednictwem interfejsu użytkownika”.
 

@@ -8,6 +8,8 @@
 
 Native Home Assistant integration for XiongMai **"Sofia"** DVRs, NVRs and IP cameras (XMEye / CMS / DVRIP protocol, port **34567**). It talks to the device directly — no Perl, MQTT or separate alarm server. The protocol implementation is a Python/asyncio port of [sofiactl](https://github.com/667bdrm/sofiactl).
 
+<p align="center"><img src="docs/images/recorder.png" alt="Illustration of a small CCTV recorder (DVR/NVR) with VGA, HDMI, RJ45, USB and DC 12V ports" width="600"></p>
+
 > [!NOTE]
 > **Based on [sofiactl](https://gitlab.com/667bdrm/sofiactl) by 667bdrm** ([GitLab](https://gitlab.com/667bdrm/sofiactl), [GitHub mirror](https://github.com/667bdrm/sofiactl)).
 > All protocol knowledge used here — packet format, the Sofia MD5 password hash, message IDs, error codes, alarm, snapshot, PTZ, reboot and time-sync commands — comes from that project. This integration is a Python/asyncio port of it for Home Assistant. Thank you to the original author and the sofiactl contributors!
@@ -163,6 +165,10 @@ Or add it by hand:
 3. GitHub link: `https://github.com/grzestel/dvr-xvr-nvr-chinese-cctv-surveillance` (or `grzestel/dvr-xvr-nvr-chinese-cctv-surveillance`) → **Add**. If asked for the type, choose **Integration**.
 4. Open **DVR/XVR/NVR Chinese CCTV Surveillance** and select **Install**.
 5. Go to **Settings → Devices & services → Add integration → DVR/XVR/NVR Chinese CCTV Surveillance** and enter the recorder's address, port (34567), username and password.
+
+   <img src="docs/images/config-flow.png" alt="Add recorder form: IP address, CMS port 34567, username, password, password hash MD5 (Sofia)" width="420">
+
+   *(The form is shown in Polish; it follows your Home Assistant language.)*
 
 > The *Add integration* button in the Configuration section only works **after** the integration is installed. Before that Home Assistant shows "This integration does not support configuration via the UI".
 
