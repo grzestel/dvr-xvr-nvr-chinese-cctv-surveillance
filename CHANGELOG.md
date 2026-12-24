@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.1
+- Fix an "Unexpected error fetching … data" (`AttributeError: 'NoneType' object has no attribute 'write'`) logged when the recorder drops the connection while a request is waiting, e.g. during its nightly auto-reboot. The integration now treats it as a normal disconnect and reconnects quietly.
+
 ## 1.5.0
 - *Last start* sensor: the newest start/reboot entry from the recorder's event log (read-only, scanned every 6 hours).
 - Diagnostics include a summary of the event log (entry types and the newest 60 entries, IP addresses masked).

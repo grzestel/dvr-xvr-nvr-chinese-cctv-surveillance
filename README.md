@@ -38,6 +38,8 @@ Native Home Assistant integration for XiongMai **"Sofia"** DVRs, NVRs and IP cam
 
 ## What's new
 
+**1.5.1** – fixes an *Unexpected error fetching … data* log entry when the recorder drops the connection mid-request (e.g. nightly auto-reboot); it now reconnects quietly.
+
 **1.5.0**
 - New **Last start** sensor: the date of the recorder's last start/reboot, read from its event log (read-only, scanned every 6 hours, last 365 days).
 - **Diagnostics** include a summary of the event log (entry types and the newest 60 entries, IP addresses masked).

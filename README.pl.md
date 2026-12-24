@@ -35,6 +35,9 @@ Dodatkowo:
 
 ## Co nowego – historia zmian
 
+### 1.5.1
+- Naprawiony błąd w logu „Unexpected error fetching … data” (`AttributeError: 'NoneType' object has no attribute 'write'`), gdy rejestrator zrywa połączenie w trakcie zapytania, np. przy nocnym automatycznym restarcie. Integracja traktuje to teraz jak zwykłe rozłączenie i po cichu łączy się ponownie.
+
 ### 1.5.0
 - Nowy czujnik **Ostatnie uruchomienie**: data ostatniego restartu lub włączenia rejestratora, odczytana z jego dziennika zdarzeń (tylko odczyt, sprawdzane co 6 godzin, ostatnie 365 dni).
 - **Diagnostyka** zawiera podsumowanie dziennika zdarzeń: typy wpisów i 60 najnowszych wpisów, z zamaskowanymi adresami IP.
