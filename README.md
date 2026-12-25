@@ -119,16 +119,16 @@ Stream resolution sensors are not available on the NBD8008R-PL (the NVR does not
 
 Hardware listed as tested in [sofiactl](https://github.com/667bdrm/sofiactl#tested-hardware) by its author. These were tested with sofiactl, not with this integration — but they use the same protocol, so they should work.
 
-| Device | Type | XiongMai board / firmware | Link |
-|---|---|---|---|
-| HJCCTV HJ-H4808BW | Hybrid DVR/NVR, 8 ch | Hi3520, MBD6304T | – |
-| PBFZ TCV-UTH200 | IP camera, 2 MP | Hi3518, 50H20L_S39 | – |
-| SANNCE 4CH 1080P PoE NVR | NVR, 4 ch PoE | NBD6904T-F | [Amazon UK](https://www.amazon.co.uk/gp/product/B017DCMB22) |
-| 3516EV200 + SC4239P module | IP camera module | IVG85HF30PS-S | – |
-| Sony IMX307 + 3516EV200 module | IP camera module | IVG-85HF20PYA-S | – |
-| USAFEQLO USA-IPT-Y307/335 | IP camera | NRW4X-5274P-5X, XM530_80X50_8M | – |
-| GS-2AD178WTCMF / GS-2AD21WTC | IP camera | 50X20-WG, XM530_50X20-WG_8M | – |
-| ANBIUX 3MP Outdoor IP Camera | IP camera, 3 MP | R80X30-PQL, XM530_R80X30-PQL_8M | – |
+| Device | Type | XiongMai board / firmware |
+|---|---|---|
+| HJCCTV HJ-H4808BW | Hybrid DVR/NVR, 8 ch | Hi3520, MBD6304T |
+| PBFZ TCV-UTH200 | IP camera, 2 MP | Hi3518, 50H20L_S39 |
+| SANNCE 4CH 1080P PoE NVR | NVR, 4 ch PoE | NBD6904T-F |
+| 3516EV200 + SC4239P module | IP camera module | IVG85HF30PS-S |
+| Sony IMX307 + 3516EV200 module | IP camera module | IVG-85HF20PYA-S |
+| USAFEQLO USA-IPT-Y307/335 | IP camera | NRW4X-5274P-5X, XM530_80X50_8M |
+| GS-2AD178WTCMF / GS-2AD21WTC | IP camera | 50X20-WG, XM530_50X20-WG_8M |
+| ANBIUX 3MP Outdoor IP Camera | IP camera, 3 MP | R80X30-PQL, XM530_R80X30-PQL_8M |
 
 In general, any device that works with the **XMEye** / **iCSee** app or **CMS** software and answers on TCP port **34567** is likely supported. Many no-name recorders and cameras sold on AliExpress, Allegro or Amazon are XiongMai inside.
 
